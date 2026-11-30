@@ -2,6 +2,7 @@
   {
     "path": "examples/default.json",
     "group": "inputs",
+    "role": "data",
     "title": "默认算例|Default configuration",
     "body": "传入膝角范围、尺寸、质量和支撑份额。读取 JSON 后，Config.from_dict 用类默认值补齐缺少的字段。|Sets the motion, dimensions, mass and supported fraction. Config.from_dict fills omitted fields from the class defaults.",
     "rule": "mass_kg × share × g = 80 × 0.5 × 9.81 = 392.4 N",
@@ -11,6 +12,7 @@
   {
     "path": "kneelab/model.py",
     "group": "mechanics",
+    "role": "calculation",
     "title": "连杆求解器|Linkage solver",
     "body": "cycle 按时间采样。pose 给出膝的位置，geometry 给出每根杆的有符号力臂，stiffness_forces 根据共同的弹性转角计算各杆轴力。|cycle samples time. pose locates the knee, geometry returns signed moment arms and stiffness_forces shares the load through a common small twist.",
     "rule": "Kθ = Σ kᵢ bᵢ²     ·     Nᵢ = kᵢ bᵢ τout / Kθ",
@@ -20,6 +22,7 @@
   {
     "path": "kneelab/statistics.py",
     "group": "mechanics",
+    "role": "calculation",
     "title": "拉压极值|Signed extrema",
     "body": "遍历有效帧并按正、负分组，分别保留最大与最小值及原始帧号。跳过绝对值小于或等于 10⁻⁶ N 的数。|Splits valid samples by sign and retains each minimum and maximum with its frame index. Values within 10⁻⁶ N of zero are excluded.",
     "rule": "min_negative = min { Nᵢ(t) < −10⁻⁶ N }",
@@ -29,6 +32,7 @@
   {
     "path": "kneelab/scan.py",
     "group": "mechanics",
+    "role": "calculation",
     "title": "参数扫描|Design sweep",
     "body": "用笛卡尔积列出几何组合，在平行族内去重，每组调用同一个 cycle。完整行程、载荷限值和髋高是筛选条件。合格候选按峰值杆力及输入半径排序。|Enumerates a Cartesian grid, deduplicates parallel-family designs and calls cycle for each. It filters on full travel, limits and hip height before ranking.",
     "rule": "objectives = (peak_rod_n, input_radius_mm)",
@@ -38,6 +42,7 @@
   {
     "path": "kneelab/export.py",
     "group": "mechanics",
+    "role": "data",
     "title": "结果导出|Result export",
     "body": "cycle_csv 将每帧映射成带单位的列，保留无效行及原因。scan_csv 将合格候选和 Pareto 标记写入表格。|cycle_csv maps each frame to unit-labelled columns, retaining invalid frames and reasons. scan_csv writes feasible candidates and Pareto flags.",
     "rule": "rows[i].forces[0] → rod_1_n",
@@ -47,6 +52,7 @@
   {
     "path": "kneelab/api.py",
     "group": "runtime",
+    "role": "runtime",
     "title": "请求分发|Request dispatcher",
     "body": "dispatch 按路径调用 cycle、scan 或链传动函数。dispatch_json 在浏览器运行路径上处理 JSON 与 Python 对象的转换。|dispatch selects cycle, scan or the chain solver by route. dispatch_json bridges Python objects and JSON in the browser runtime.",
     "rule": "/api/cycle → cycle(config)",
@@ -56,6 +62,7 @@
   {
     "path": "server.py",
     "group": "runtime",
+    "role": "runtime",
     "title": "本机服务|Local HTTP server",
     "body": "接收本机网页请求，解析 JSON，按允许的路径调用 dispatch，响应格式为 JSON 或 CSV。|Serves the local interface, parses JSON and calls dispatch on an allowed route, returning JSON or CSV.",
     "rule": "POST /api/cycle → dispatch(path, data)",
@@ -65,6 +72,7 @@
   {
     "path": "launcher.py",
     "group": "runtime",
+    "role": "runtime",
     "title": "打开本地工作台|Local launcher",
     "body": "通过 /api/health 检查服务，如有需要启动 server.py，然后打开浏览器。|Checks /api/health, starts server.py if needed and opens the browser.",
     "rule": "python3 launcher.py",
@@ -74,6 +82,7 @@
   {
     "path": "cli.py",
     "group": "runtime",
+    "role": "runtime",
     "title": "命令行入口|Command-line entry",
     "body": "读取纯配置或带 config 的网页快照。调用 cycle 或 scan，按输出路径前缀同时写 JSON 和 CSV。|Reads raw configuration or a browser snapshot with a config key. Calls cycle or scan and writes JSON and CSV under an output prefix.",
     "rule": "python3 cli.py cycle --config examples/default.json --out output/wiki-cycle",
@@ -83,6 +92,7 @@
   {
     "path": "static/runtime.js",
     "group": "runtime",
+    "role": "runtime",
     "title": "选择执行路径|Runtime selection",
     "body": "读取页面的 data-solver 标记。本机模式请求 HTTP，静态站模式向 Worker 发送带编号的请求，通过 pending 配对结果。|Reads the page’s data-solver flag. Local mode uses HTTP. Static mode posts numbered requests to a worker and pairs responses via pending.",
     "rule": "request(path, body)",
@@ -92,6 +102,7 @@
   {
     "path": "static/solver-worker.mjs",
     "group": "runtime",
+    "role": "runtime",
     "title": "浏览器 Python|Browser Python",
     "body": "初始化 Pyodide，从虚拟目录装入打包的 Python 源码，通过 dispatch_json 执行请求。|Initialises Pyodide, writes packaged Python sources into a virtual directory and calls dispatch_json.",
     "rule": "message → dispatch_json → JSON.parse",
@@ -101,6 +112,7 @@
   {
     "path": "static/app.js",
     "group": "ui",
+    "role": "interface",
     "title": "杆力工作台交互|Linkage interface",
     "body": "输入控件更新配置，取回周期结果。drawMechanism 用每帧的 A、B 等坐标画机构，游标和极值表共用同一帧索引。|Controls update configuration and retrieve a cycle. drawMechanism draws A and B from the current frame. The cursor and extrema table use the same frame index.",
     "rule": "result.rows[frame] → drawMechanism(r)",
@@ -110,6 +122,7 @@
   {
     "path": "static/analysis.js",
     "group": "ui",
+    "role": "calculation",
     "title": "力矩覆盖率|Torque coverage",
     "body": "在相邻有效采样间线性插值，截取满足力矩限制的区间。覆盖角度取去程与回程合格区间的交集。|Interpolates between valid samples, clips intervals to the torque limit and intersects outbound and return angular intervals.",
     "rule": "coverage = length(Iout ∩ Ireturn) / |qend − qstart|",
@@ -119,6 +132,7 @@
   {
     "path": "static/index.html",
     "group": "ui",
+    "role": "interface",
     "title": "杆力界面结构|Linkage page",
     "body": "定义参数栏、机构画布、图表与扫描表。元素 id 对应 app.js 绑定的控件。|Defines parameter controls, the mechanism canvas, plots and scan table. Element IDs identify controls wired by app.js.",
     "rule": "modelTab · scanTab · mechanism",
@@ -128,6 +142,7 @@
   {
     "path": "static/style.css",
     "group": "ui",
+    "role": "interface",
     "title": "工作台布局|Workbench layout",
     "body": "通过网格、媒体查询和绘图样式安排参数与结果，并区分杆组颜色。|Grid, media queries and drawing styles arrange inputs and outputs and distinguish rods by colour.",
     "rule": "R1 / R2 / R3",
@@ -137,6 +152,7 @@
   {
     "path": "static/guide.html",
     "group": "ui",
+    "role": "guide",
     "title": "工作台使用说明|Workbench guide",
     "body": "说明网页控件、轨迹预览、受力符号和扫描操作。可和实际工作台并排阅读。|Explains the controls, guarded motion preview, force signs and design sweep.",
     "rule": "Guide · Linkage",
@@ -146,6 +162,7 @@
   {
     "path": "examples/walkthrough.py",
     "group": "inputs",
+    "role": "guide",
     "title": "示例脚本|Walkthrough script",
     "body": "脚本包含两组对照。相同任务下两杆与三杆的峰值载荷，以及 trajectory 模式下单程时间对地面力范围的影响。最后打印第 60 帧。|Compares two and three rods, varies duration in trajectory mode, checks the ground-load range and prints frame 60.",
     "rule": "python3 examples/walkthrough.py",
@@ -155,6 +172,7 @@
   {
     "path": "benchmark.py",
     "group": "inputs",
+    "role": "verification",
     "title": "受控比较|Controlled comparisons",
     "body": "固定任务改变杆数、相位、半径、刚度比与采样密度。断言 60° 和 120° 的三杆方案满足指定的符号置换。|Varies count, phase, radius, stiffness ratio and sampling density under the same task. Asserts the predicted sign permutation between the two three-rod layouts.",
     "rule": "n = 3 · α ∈ {60°, 120°}",
@@ -164,6 +182,7 @@
   {
     "path": "kneelab/chain.py",
     "group": "chain",
+    "role": "calculation",
     "title": "链传动求解|Chain solver",
     "body": "复用腿姿态和任务轨迹，求链轮载荷。用平均半径将输出力矩换成链段拉力差，按符号确定紧边与松边。|Sprocket loads use the same leg pose and motion profile. A mean radius converts torque to tension difference; its sign determines the tight span.",
     "rule": "TA − TB = τk / R₂     ·     R₂ = p z₂ / (2π)",
@@ -173,6 +192,7 @@
   {
     "path": "kneelab/chain_route.py",
     "group": "chain",
+    "role": "calculation",
     "title": "链路与惰轮|Chain and idler geometry",
     "body": "构造有向公切线和包覆圆弧，累计链长并检测轮廓干涉。fit 在可行区间内二分求取满足目标链长的压入量。|Builds directed tangents and wrap arcs, sums path length and checks interference. fit bisects feasible travel for a target chain length.",
     "rule": "Lpath = Σ ℓtangent + Σ r Δφ ≈ Nlinks p",
@@ -182,6 +202,7 @@
   {
     "path": "kneelab/chains.json",
     "group": "chain",
+    "role": "data",
     "title": "链条目录|Chain catalogue",
     "body": "保存几何、允许载荷、破断载荷和来源。chain_item 选择链型，允许载荷缺失时保留未评级。|Stores dimensions, allowable load, breaking load and sources. chain_item selects a chain and preserves unknown ratings.",
     "rule": "design_tension_n = peak_tension_n × load_margin",
@@ -191,6 +212,7 @@
   {
     "path": "static/chain.js",
     "group": "chain",
+    "role": "interface",
     "title": "链传动交互|Chain interface",
     "body": "发送链配置并按帧绘制链轮、惰轮和两侧张力；用请求序号丢弃过时的结果。|Submits chain configuration and draws wheels, idlers and span tensions per frame. Request IDs discard stale results.",
     "rule": "/api/chain/cycle",
@@ -200,6 +222,7 @@
   {
     "path": "static/chain.html",
     "group": "chain",
+    "role": "interface",
     "title": "链传动页面|Chain page",
     "body": "承载齿数、链节数、惰轮、容量与扫描视图，计算请求由 chain.js 组装。|Hosts tooth counts, links, idler settings, capacity and scan views. chain.js assembles requests.",
     "rule": "ChainConfig → /api/chain/cycle",
@@ -209,6 +232,7 @@
   {
     "path": "static/chain.css",
     "group": "chain",
+    "role": "interface",
     "title": "链传动样式|Chain styles",
     "body": "在共用工作台布局上补充链型、检查表、轮与链路视图的显示规则。|Adds presentation rules for catalogue, checks, wheels and routes to the shared workbench.",
     "rule": "chain.html + style.css + chain.css",
@@ -218,6 +242,7 @@
   {
     "path": "static/chain-guide.html",
     "group": "chain",
+    "role": "guide",
     "title": "链传动使用说明|Chain guide",
     "body": "解释链型、平均半径、齿数比、长度与载荷检查，在链方案与连杆方案之间提供术语对照。|Explains chain types, mean radius, tooth ratio, length and load checks for the chain mode.",
     "rule": "ΔT = τ / R",
@@ -227,6 +252,7 @@
   {
     "path": "kneelab/__init__.py",
     "group": "runtime",
+    "role": "runtime",
     "title": "包入口|Package metadata",
     "body": "标识可导入的 kneelab 包及版本号。具体求解函数位于子模块。|Identifies the importable kneelab package and its version. Solver functions live in its submodules.",
     "rule": "__version__",
@@ -236,6 +262,7 @@
   {
     "path": "build_site.py",
     "group": "runtime",
+    "role": "build",
     "title": "静态站构建|Static build",
     "body": "收集前端文件与共享 Python 源码，构建浏览器工作台及本手册。|Packages frontend assets and shared Python sources for the browser workbench and this handbook.",
     "rule": "static/ + kneelab/ → _site/",
@@ -245,6 +272,7 @@
   {
     "path": ".github/workflows/pages.yml",
     "group": "runtime",
+    "role": "build",
     "title": "构建与部署|Build workflow",
     "body": "主分支更新或手动触发时运行 Python 和前端单元测试，然后构建、上传静态站。|Runs Python and frontend unit tests on a main branch push or manual dispatch. A successful build uploads the static site.",
     "rule": "test → build → upload → deploy",
@@ -254,6 +282,7 @@
   {
     "path": "tests/test_mechanics.py",
     "group": "checks",
+    "role": "verification",
     "title": "力学恒等式|Mechanical identities",
     "body": "从铰点坐标独立取矩，用差分核对速度比与加速度，并检查解析杆力、支承反力、死点和接触丢失。|Takes moments independently from pin positions, checks speed ratio and acceleration by differences, and tests analytical forces, supports, dead centres and contact loss.",
     "rule": "ΣMₖ = 0",
@@ -263,6 +292,7 @@
   {
     "path": "tests/test_statistics.py",
     "group": "checks",
+    "role": "verification",
     "title": "统计边界|Extrema edge cases",
     "body": "短测试序列覆盖并列值、零值和无效帧。保存的极值帧号用于回读原始杆力。|Builds short series with ties, zeroes and invalid rows. Looks up a recorded extremum in its original frame.",
     "rule": "rows[event.frame].forces[i]",
@@ -272,6 +302,7 @@
   {
     "path": "tests/test_analysis.cjs",
     "group": "checks",
+    "role": "verification",
     "title": "角程覆盖测试|Coverage tests",
     "body": "构造已知阈值交点的折线，检查往返交集、无效区间以及链载荷提示。|Builds piecewise-linear curves with known crossings to check both travel directions, invalid intervals and chain load status.",
     "rule": "[−50°, +50°] / 200° → 50%",
@@ -281,6 +312,7 @@
   {
     "path": "tests/test_chain.py",
     "group": "checks",
+    "role": "verification",
     "title": "链轮力学测试|Sprocket tests",
     "body": "检查张力差、正反转功率、支承平衡及载荷评级。|Checks tension difference, forward/reverse power, support balance and load rating.",
     "rule": "(TA − TB) R₂ = τk",
@@ -290,6 +322,7 @@
   {
     "path": "tests/test_chain_route.py",
     "group": "checks",
+    "role": "verification",
     "title": "惰轮几何测试|Idler geometry tests",
     "body": "检查单、双惰轮闭合，验证虚功、干涉、无解时张力留空。|Checks single and double idler closure, virtual work, interference and empty tension fields for an unsolved path.",
     "rule": "Lpath ≈ Nlinks p",
@@ -299,6 +332,7 @@
   {
     "path": "tests/test_web.py",
     "group": "checks",
+    "role": "verification",
     "title": "本机与静态构建|Build and API tests",
     "body": "核对构建产物与仓库 Python 源码逐字一致，并检验 JSON 桥接、CSV 和页面引用。|Checks that bundled Python matches source, and tests JSON bridging, CSV and page references.",
     "rule": "dispatch_json ↔ dispatch",
@@ -308,6 +342,7 @@
   {
     "path": "tests/browser_cases.json",
     "group": "checks",
+    "role": "data",
     "title": "浏览器对照输入|Browser fixtures",
     "body": "记录路径与请求体，包括两杆、链轮、无解工况和参数扫描。|Lists routes and payloads for rod, chain, infeasible and scan cases.",
     "rule": "{ path, body }",
@@ -317,6 +352,7 @@
   {
     "path": "tests/browser_parity.mjs",
     "group": "checks",
+    "role": "verification",
     "title": "双运行时对照|Runtime parity",
     "body": "本机 Python 生成每组输入的参考值。测试逐字段对照浏览器 Worker 的输出，并操作界面检查端到端路径。|Computes reference values in local Python, compares browser worker output field by field and exercises end-to-end UI paths.",
     "rule": "|a − b| ≤ 10⁻⁷ + 10⁻⁹ |b|",

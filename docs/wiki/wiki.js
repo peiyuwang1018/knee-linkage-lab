@@ -15,11 +15,19 @@ const H=(id,txt,cls='')=>`<a href="#${esc(id)}" class="${cls}">${esc(txt)}</a>`;
 const F=(path,txt)=>H('file/'+path,txt||path,'txtlink codepath');
 const paths=['home','trace','map','files','verify'];
 const titles=['计算手册|Handbook','逐帧计算单|Frame worksheet','代码架构|Code architecture','源文件索引|Source index','复算与边界|Reproduction & limits'];
-const groups={inputs:'配置与算例|Inputs & examples',mechanics:'杆力与结果|Linkage & results',runtime:'程序入口与运行环境|Entry points & runtime',ui:'界面与读数|Interface & readouts',checks:'验证与测试|Verification',chain:'链传动分支|Chain transmission'};
+const groups={
+ inputs:{label:'配置与算例|Inputs & examples',icon:'🧰'},
+ mechanics:{label:'杆力与结果|Linkage & results',icon:'📐'},
+ runtime:{label:'程序入口与运行环境|Entry points & runtime',icon:'⚙️'},
+ ui:{label:'界面与读数|Interface & readouts',icon:'🖥️'},
+ checks:{label:'验证与测试|Verification',icon:'🧪'},
+ chain:{label:'链传动分支|Chain transmission',icon:'🔗'}
+};
 const subtitles=['工作台导览|Handbook overview','足端力怎样分给两根杆|From foot load to rod forces','一次请求经过哪些文件|Trace a request','逐文件阅读实现|Browse the implementation','用手算与测试核对结果|Check a result independently'];
 const mark=`<svg class="mark" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="9" fill="#1d2933"/><path d="m12 10 18 12-15 13" stroke="#dbeafa" stroke-width="4.5" fill="none"/><path d="m15 8 20 13-16 16" stroke="#ea9956" stroke-width="1.5" fill="none"/><g fill="#1d2933" stroke="#f6f8fa" stroke-width="2"><circle cx="12" cy="10" r="3"/><circle cx="30" cy="22" r="4"/><circle cx="15" cy="35" r="3"/></g></svg>`;
 function page(){let target;try{target=decodeURIComponent(location.hash.slice(1))}catch{target='home'}if(target==='verify/reading-order')return 'verify';return paths.includes(target)||target.startsWith('file/')&&files.has(target.slice(5))?target:'home'}
-function brief(title,subtitle,lead=''){return `<div class="eyebrow">${esc(L(subtitle))}</div><h1>${esc(L(title))}</h1>${lead?`<p class="intro">${esc(L(lead))}</p>`:''}`}
+function headingIcon(icon){return `<span class="heading-emoji" aria-hidden="true">${icon}</span>`}
+function brief(title,subtitle,lead='',icon=''){return `<div class="eyebrow">${esc(L(subtitle))}</div><h1>${icon?headingIcon(icon):''}${esc(L(title))}</h1>${lead?`<p class="intro">${esc(L(lead))}</p>`:''}`}
 function navItem(id,title,index,current){return `<a class="nav${current===id?' active':''}" href="#${id}" ${current===id?'aria-current="page"':''}><i aria-hidden="true">${['⌂','∑','⋈','≡','✓'][index]}</i>${esc(L(title))}</a>`}
 function chrome(current){
  const selected=current.startsWith('file/')?'files':current;
@@ -74,9 +82,16 @@ function terminal(commands){
  return `<div class="codebox"><div class="codehead"><span>Terminal</span><span>Shell</span></div><pre tabindex="0"><code>${colourLines(commands,'bash').join('\n')}</code></pre></div>`;
 }
 
-function fileList(fs){return `<div class="filegrid">${fs.map(f=>`<a class="filelink" href="#file/${f.path}"><b>${esc(f.path)}</b><small>${esc(L(f.title))}</small></a>`).join('')}</div>`}
-function indexPage(){return brief(titles[3],'实现参考|IMPLEMENTATION REFERENCE','按职责选文件。每一项都附有实际代码、输入输出关系和阅读提示。|Choose a file by responsibility. Each entry gives implementation excerpts, a data relationship and a reading cue.')+Object.entries(groups).map(([k,label])=>`<section class="filegroup"><h2>${L(label)}</h2>${fileList(data.files.filter(f=>f.group===k))}</section>`).join('')}
-function filePage(f){return `<div class="eyebrow">${H('files',L(titles[3]))} / ${L(groups[f.group])}</div><h1 class="filetitle">${esc(f.path.split('/').pop())}</h1><h2>${esc(L(f.title))}</h2><p class="intro">${esc(L(f.body))}</p><div class="math">${esc(f.rule)}</div><p>${esc(L(f.read))}</p>${f.path===M?H('trace',L('打开逐帧计算单|Open the frame worksheet'),'btn primary'):''}<section class="section"><h2>${L('实现片段|Implementation excerpt')}</h2>${excerpt(f.path,f.line)}<details><summary>${L('查看完整文件|Read full file')} · ${f.source.length} ${L('行|lines')}</summary>${excerpt(f.path,f.line,0,true)}</details></section><div class="actions">${H('map',L(titles[2]),'btn')}${H('files',L(titles[3]),'btn')}</div>`}
+function fileList(fs){
+ return `<div class="filegrid">${fs.map(f=>`<a class="filelink" href="#file/${f.path}"><b>${esc(f.path)}</b><small class="file-tag" data-role="${esc(f.role)}">${esc(L(f.title))}</small></a>`).join('')}</div>`;
+}
+function indexPage(){
+ const intro=brief(titles[3],'实现参考|IMPLEMENTATION REFERENCE','按职责选文件。每一项都附有实际代码、输入输出关系和阅读提示。|Choose a file by responsibility. Each entry gives implementation excerpts, a data relationship and a reading cue.','🗂️');
+ return intro+Object.entries(groups).map(([key,group])=>
+  `<section class="filegroup"><h2>${headingIcon(group.icon)}${esc(L(group.label))}</h2>${fileList(data.files.filter(f=>f.group===key))}</section>`
+ ).join('');
+}
+function filePage(f){return `<div class="eyebrow">${H('files',L(titles[3]))} / ${L(groups[f.group].label)}</div><h1 class="filetitle">${esc(f.path.split('/').pop())}</h1><h2>${esc(L(f.title))}</h2><p class="intro">${esc(L(f.body))}</p><div class="math">${esc(f.rule)}</div><p>${esc(L(f.read))}</p>${f.path===M?H('trace',L('打开逐帧计算单|Open the frame worksheet'),'btn primary'):''}<section class="section"><h2>${L('实现片段|Implementation excerpt')}</h2>${excerpt(f.path,f.line)}<details><summary>${L('查看完整文件|Read full file')} · ${f.source.length} ${L('行|lines')}</summary>${excerpt(f.path,f.line,0,true)}</details></section><div class="actions">${H('map',L(titles[2]),'btn')}${H('files',L(titles[3]),'btn')}</div>`}
 const R=()=>data.cases[ratio].rows[frame];
 const testPath='tests/test_mechanics.py';
 const stages=[
@@ -220,7 +235,7 @@ function mapPage(){
  if(route===4&&node===2)overrides.anchor='def evaluate(';
  const anchor=overrides.anchor||f.anchor;
  return brief(titles[2],'Implementation / '+L('调用路径|Call paths'),'上方标签对应不同的执行路径。箭头标出数据流向。点击文件名可查看该处的代码。|Each tab shows one execution path. Arrows show the direction of data flow. Select a filename to inspect the code at that point.')+
- `<div class="tabs">${flows.map(([t],i)=>`<button class="chip ${route===i?'selected':''}" data-route="${i}" aria-pressed="${route===i}">${L(t)}</button>`).join('')}</div><div class="flow" aria-label="${esc(L(title))}">${seq.map(([p,t],i)=>`${i?'<span class="conn" aria-hidden="true">→</span>':''}<button data-node="${i}" class="node ${node===i?'on':''}" aria-pressed="${node===i}"><small>${L(t)}</small><b class="codepath">${p.split('/').pop()}</b></button>`).join('')}</div><div class="split"><article class="panel"><div class="eyebrow">${L(groups[f.group])}</div><h2>${L(f.title)}</h2><p>${L(f.body)}</p><div class="math">${esc(f.rule)}</div><p>${L(f.read)}</p>${F(f.path,L('打开文件详解|Read the file guide'))}</article><section><h3>${L('当前节点源码|Selected implementation')}</h3>${excerpt(f.path,anchor,9)}</section></div><section class="section cut"><h2>${L('结果返回后|Following the result')}</h2><p>${L('cycle 返回 rows、summary、motion 和 errors。图表按 rows 的帧号同步；统计保留极值所在的帧；文件导出保留无效帧和原因。|cycle returns rows, summary, motion and errors. Plots share a frame index, extrema keep the originating frame, and exports preserve invalid rows and their reasons.')}</p>${fileList(['kneelab/statistics.py','static/analysis.js',X].map(p=>files.get(p)))}</section>`;
+ `<div class="tabs">${flows.map(([t],i)=>`<button class="chip ${route===i?'selected':''}" data-route="${i}" aria-pressed="${route===i}">${L(t)}</button>`).join('')}</div><div class="flow" aria-label="${esc(L(title))}">${seq.map(([p,t],i)=>`${i?'<span class="conn" aria-hidden="true">→</span>':''}<button data-node="${i}" class="node ${node===i?'on':''}" aria-pressed="${node===i}"><small>${L(t)}</small><b class="codepath">${p.split('/').pop()}</b></button>`).join('')}</div><div class="split"><article class="panel"><div class="eyebrow">${L(groups[f.group].label)}</div><h2>${L(f.title)}</h2><p>${L(f.body)}</p><div class="math">${esc(f.rule)}</div><p>${L(f.read)}</p>${F(f.path,L('打开文件详解|Read the file guide'))}</article><section><h3>${L('当前节点源码|Selected implementation')}</h3>${excerpt(f.path,anchor,9)}</section></div><section class="section cut"><h2>${L('结果返回后|Following the result')}</h2><p>${L('cycle 返回 rows、summary、motion 和 errors。图表按 rows 的帧号同步；统计保留极值所在的帧；文件导出保留无效帧和原因。|cycle returns rows, summary, motion and errors. Plots share a frame index, extrema keep the originating frame, and exports preserve invalid rows and their reasons.')}</p>${fileList(['kneelab/statistics.py','static/analysis.js',X].map(p=>files.get(p)))}</section>`;
 }
 
 function readingOrder(){

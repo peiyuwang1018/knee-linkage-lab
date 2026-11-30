@@ -89,17 +89,25 @@
 .filelink:hover{border-color:#7c9cbe}
 .filelink b{display:block;font:600 14px/1.6 ui-monospace,monospace}
 .filegroup{container:file-index / inline-size;margin-top:18px}
+.heading-emoji{display:inline-block;margin-inline-end:.45em;font:normal .84em/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;vertical-align:.04em;letter-spacing:0}
 .filegroup h2{margin-bottom:7px}
 .filegroup .filegrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:6px 8px}
-.filegroup .filelink{display:grid;align-content:start;gap:2px;padding:8px 11px}
+.filegroup .filelink{display:grid;align-content:start;gap:4px;padding:7px 11px}
 .filegroup .filelink b{font-size:13px;line-height:1.4}
-.filegroup .filelink small{font-size:12px;line-height:1.45}
+.file-tag{display:inline-block;justify-self:start;max-width:100%;padding:1px 6px;border-radius:4px;font-size:12px;line-height:1.4;color:var(--tag-ink,#405164);background:var(--tag-fill,#eff2f5)}
+.file-tag[data-role="data"]{--tag-ink:#645331;--tag-fill:rgb(188 156 92 / 15%)}
+.file-tag[data-role="calculation"]{--tag-ink:#355878;--tag-fill:rgb(103 153 201 / 14%)}
+.file-tag[data-role="runtime"]{--tag-ink:#4c556b;--tag-fill:rgb(133 147 176 / 14%)}
+.file-tag[data-role="interface"]{--tag-ink:#645375;--tag-fill:rgb(161 139 185 / 14%)}
+.file-tag[data-role="guide"]{--tag-ink:#3e6565;--tag-fill:rgb(106 165 161 / 15%)}
+.file-tag[data-role="verification"]{--tag-ink:#41634e;--tag-fill:rgb(120 167 135 / 15%)}
+.file-tag[data-role="build"]{--tag-ink:#76534b;--tag-fill:rgb(191 144 132 / 14%)}
 @container file-index (min-width:58rem){
  .filegroup .filegrid{grid-template-columns:repeat(3,minmax(0,1fr))}
  /* Four columns where the group fills the first row and leaves no one-card final row. */
  .filegroup .filegrid:has(> :nth-child(4)):not(:has(> :nth-child(4n + 1):last-child)){grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-.filelink small{color:var(--muted)}details{margin:12px 0}summary{cursor:pointer;color:var(--brand);font-weight:650}
+details{margin:12px 0}summary{cursor:pointer;color:var(--brand);font-weight:650}
 .tagline{font-size:13px;color:var(--muted)}
 .formula-list{padding-left:22px}
 .formula-list li{margin:8px 0}
