@@ -39,6 +39,7 @@
 !/docs/wiki/build.py
 !/docs/wiki/layout.html
 !/docs/wiki/files.json
+!/docs/wiki/operations.json
 !/docs/wiki/prism.js
 !/docs/wiki/wiki.js
 !/docs/wiki/wiki.css

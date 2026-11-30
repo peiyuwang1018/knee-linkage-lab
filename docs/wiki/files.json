@@ -150,16 +150,6 @@
     "read": "力的正负应读取数值或箭头方向。颜色标示的是杆组。|Read force sign from the value or arrow direction. Colour identifies the rod."
   },
   {
-    "path": "static/guide.html",
-    "group": "ui",
-    "role": "guide",
-    "title": "工作台使用说明|Workbench guide",
-    "body": "说明网页控件、轨迹预览、受力符号和扫描操作。可和实际工作台并排阅读。|Explains the controls, guarded motion preview, force signs and design sweep.",
-    "rule": "Guide · Linkage",
-    "anchor": "<title",
-    "read": "在工作台中打开 Guide 可查控件含义。|Open Guide from the workbench to look up a control."
-  },
-  {
     "path": "examples/walkthrough.py",
     "group": "inputs",
     "role": "guide",
@@ -238,16 +228,6 @@
     "rule": "chain.html + style.css + chain.css",
     "anchor": "{",
     "read": "载荷筛选状态来自求解与分析数据。|Load-screen status originates in solver and analysis data."
-  },
-  {
-    "path": "static/chain-guide.html",
-    "group": "chain",
-    "role": "guide",
-    "title": "链传动使用说明|Chain guide",
-    "body": "解释链型、平均半径、齿数比、长度与载荷检查，在链方案与连杆方案之间提供术语对照。|Explains chain types, mean radius, tooth ratio, length and load checks for the chain mode.",
-    "rule": "ΔT = τ / R",
-    "anchor": "<title",
-    "read": "用链路结果核对实际啮合方向与紧边。|Use the route view to identify travel direction and the tight span."
   },
   {
     "path": "kneelab/__init__.py",

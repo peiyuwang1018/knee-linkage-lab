@@ -36,7 +36,8 @@ def make_wiki():
                            "beta": math.degrees(g["beta"])})
         cases[str(ratio)] = {"rows": frames, "summary": result["summary"]}
 
-    payload = json.dumps({"files": files, "cases": cases, "base": base},
+    operations = json.loads((HERE / "operations.json").read_text())
+    payload = json.dumps({"files": files, "cases": cases, "base": base, "operations": operations},
                          ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     # Inline JSON must not be able to terminate the HTML script element.
     payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")

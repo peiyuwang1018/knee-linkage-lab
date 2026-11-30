@@ -1,0 +1,227 @@
+{
+  "linkage": {
+    "title": "连杆工作台|Linkage workbench",
+    "intro": "从默认两杆算例开始，调整膝角、读取杆力与驱动力矩，再比较候选机构。|Set up the two-rod example, inspect forces through a knee cycle and compare candidate mechanisms.",
+    "sections": [
+      {
+        "id": "setup",
+        "title": "默认算例与导出|Default run and exports",
+        "items": [
+          "在 Model 中设置两根杆、轴距 300 mm、小腿长 340 mm、曲柄半径 60 mm、相位差 90°。总质量 80 kg，单腿承重 50%，恒载系数为 1 时，足端反力为 392.4 N。|In Model, select two rods, 300 mm shaft spacing, a 340 mm shank, 60 mm crank radii and 90° phase spacing. An 80 kg mass with a 50% leg share and a constant load factor of 1 gives a 392.4 N foot reaction.",
+          "用播放键或滑块选取姿态。窄屏下 Parameters 打开参数栏，Esc 或点击栏外即可收起。Details 中列出当前帧的关节与支承载荷。|Play the cycle or drag the slider to inspect a pose. On a narrow screen, open Parameters and dismiss it with Escape or the backdrop. Details gives joint and support loads for the selected frame.",
+          "Save config 保存机构和显示设置，Open 也能读取旧式纯参数 JSON。CSV 包含全周期载荷、杆端力分量及请求和预览角度范围；SVG 保存当前机构图及选中的力箭头。|Save config stores the mechanism and display settings. Open also accepts older plain configuration JSON. CSV contains full-cycle loads, rod-end force components and requested and preview ranges. SVG captures the current mechanism and selected force arrows."
+        ],
+        "links": [
+          [
+            "#trace",
+            "逐帧代入计算|Inspect a worked frame"
+          ],
+          [
+            "#file/examples/default.json",
+            "默认参数|Default parameter file"
+          ]
+        ]
+      },
+      {
+        "id": "geometry",
+        "title": "杆组、膝角与死点|Rod groups, knee angles and dead centres",
+        "items": [
+          "O 是大腿上的输入轴和髋轴，K 是膝轴，F 是固定足端。膝伸直时 q = 0，正负角分别向两侧折叠。输出曲柄角 β = q + δ，δ 表示第一根曲柄相对小腿的安装角。|O is the input and hip axis on the thigh, K the knee axis and F the fixed foot. At q = 0 the leg is straight. Opposite signs bend it to either side. The output crank angle is β = q + δ, with clocking δ measured from the shank.",
+          "Rod groups 选择 1、2 或 3 根杆。多杆时两盘等半径、对应销同相，每根连杆长等于轴距，角传动比为 1∶1。双杆间隔 α 可设 1–179°，三杆为 60–120°，三根的相位是 0、α、2α。单杆无需相位差。δ 可设 −360° 到 360°。|Rod groups selects one, two or three rods. Multiple rods use equal disc radii, matching pin phases and rod lengths equal to the shaft spacing, giving a 1∶1 angular ratio. Phase spacing α spans 1–179° for two rods and 60–120° for three, with phases 0, α and 2α. Single rods have no spacing setting. Clocking δ spans −360° to 360°.",
+          "角度滑块设置上下界，方向由起止角决定；方向键每次改变 1°。Mirror about 0° 取绝对值较大的边界作为半幅，联动 ±θ 并保留运动方向。相同起止角表示固定姿态。|Use the angle handles for bounds and Start / End for direction. Arrow keys change a bound by 1°. Mirror about 0° takes the larger absolute bound as the half-range, couples the handles at ±θ and preserves direction. Equal endpoints give a fixed pose.",
+          "单杆的 Dead-center margin 默认 5°，取两端曲柄与连杆之间的最小锐角。预览取请求方向上首个连续可行区间，并在新区间端点将速度、加速度设为零。若无可行区间，播放停用；缩短的预览不能通过原任务的扫描。|The default single-rod dead-centre margin is a 5° minimum acute crank-to-rod angle at either pin. Playback uses the first continuous admissible interval in the requested direction, with zero speed and acceleration at its new ends. An empty interval disables playback. A shortened preview cannot pass the original scan task."
+        ]
+      },
+      {
+        "id": "forces",
+        "title": "图例、杆力与支承反力|Overlays, extrema and support loads",
+        "items": [
+          "在图例中点选 R1、R2、R3，或用 All / Clear 改变力箭头组合。蓝、橙、绿表示杆号，虚实线在 Mono 模式下仍可区分。箭头表示销对杆的作用力，向外为拉、向内为压，两盘所受方向相反。不同杆和帧共用箭头比例尺。|Toggle R1, R2 and R3 in the legend, or use All / Clear. Blue, clay and sage identify rods. Line patterns also work in Mono mode. Pin forces on a rod point outward in tension and inward in compression. The discs feel opposite forces. All rods and frames share one arrow scale.",
+          "单击或拖动曲线可暂停并选取最近的采样帧。左右键步进一帧，Shift 加方向键步进十帧，Home / End 跳至端点。One-way 把往返折在 0–T 上，回程有差异时用虚线；Round trip 展开为 0–2T。|Click or drag the plot to pause at the nearest sample. Arrow keys step one frame, Shift with an arrow steps ten, and Home / End jump to endpoints. One-way folds both passes onto 0–T and draws differing return curves dashed. Round trip expands the axis to 0–2T.",
+          "Force ranges 的 Min + / Max + 为正值极限；Min − 是最强压缩，Max − 是最接近零的压缩。点击极值跳转到对应采样，悬停显示时间和膝角。只统计有效且绝对值大于 10⁻⁶ N 的样本，缺失符号显示横线。|Force ranges gives the smallest and largest positive samples under Min + / Max +. Min − is the strongest compression and Max − the compression nearest zero. Click a value to inspect its sample, or hover for time and knee angle. Only valid samples above 10⁻⁶ N in magnitude count. A dash indicates an absent sign.",
+          "杆力由轴向刚度分配，两端理想销的载荷幅值均等于杆力幅值。刚度同比例增大时，杆力分配保持一致，弹性转角减小。画布显示名义几何；转角超过 1° 时工作台提示小变形假设。支承读数是整根轴的合反力，分配到轴承还需轴承间距、悬臂和支承刚度。|Axial stiffness sets force sharing. Each ideal pin carries its rod’s force magnitude. Scaling all rod stiffnesses together preserves the forces and changes the twist. The canvas shows nominal geometry, with a small-deflection warning above 1°. Shaft reactions are resultants. Individual bearing loads require spacing, overhang and support stiffness."
+        ],
+        "links": [
+          [
+            "#trace",
+            "分载公式与力矩平衡|Force sharing and moment balance"
+          ],
+          [
+            "#verify/reading-order",
+            "有效样本与复算|Valid samples and checks"
+          ]
+        ]
+      },
+      {
+        "id": "capacity",
+        "title": "足端载荷与电机力矩覆盖率|Foot loading and motor torque coverage",
+        "items": [
+          "恒载采用 Fz = share × M × g × κ。轨迹模式用髋部集中质量及竖直加速度计算 Fz = share × M × (g + ḧ)。Fz ≤ 0 时标记失去接触。改变单程时长 T 会改变加速度；恒载模式的足端力与播放时长无关。|Constant loading uses Fz = share × M × g × κ. Trajectory mode treats the mass as concentrated at the hip and uses Fz = share × M × (g + ḧ). Fz ≤ 0 invalidates contact. One-way duration T affects acceleration. Constant foot force is independent of duration.",
+          "在 Input / knee torque 中填写模组输出端额定力矩、外加减速比和效率。初始 55 N·m、1∶1、100% 均可修改。内置减速器已计入模组额定值；外加减速还会提高相同膝部运动所需的电机速度。|In Input / knee torque, enter torque at the module output, extra reduction and efficiency. The editable defaults are 55 N·m, 1∶1 and 100%. The module rating already includes its internal gearbox. Extra reduction also raises the motor speed needed for the same motion.",
+          "绿色区间表示输入力矩处于正负限值内。One-way 要求往返都满足；Round trip 分别判断每程。覆盖率用两程都合格的独立膝角区间长度除以请求角程；越限交点在相邻有效样本间插值，受保护预览仍用原角程作分母。悬停查看区间。速度、温升和持续保持能力需单独校核。|Green bands mark input torque inside the symmetric limits. One-way requires both passes to qualify. Round trip shades each pass independently. Coverage divides the unique knee-angle span passing both directions by the requested range, interpolating crossings between adjacent valid samples. Guarded previews retain the original denominator. Hover for intervals. Check speed, temperature and continuous holding separately.",
+          "κ = 1.0、1.2、1.5 是用于对比的工程工况。Piano 等在人体坐站实验中报告的组均峰值总竖直地面反力为体重的 1.2263 和 1.1614 倍，可供参照；机器人载荷取决于实际任务。|The factors 1.0, 1.2 and 1.5 define engineering scenarios. For context, Piano et al. report group mean peak total vertical forces of 1.2263 and 1.1614 body weights in human sit-to-stand trials. Robot loading depends on the task."
+        ],
+        "formula": "τlimit,input = τrated,module × iextra × η",
+        "links": [
+          [
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC7161000/",
+            "Piano 等，表 3|Piano et al., Table 3"
+          ]
+        ]
+      },
+      {
+        "id": "scan",
+        "title": "扫描与模型范围|Scanning and model limits",
+        "items": [
+          "在 Scan 输入逗号分隔的候选值。上限为零表示停用该项。扫描对所有杆数使用相容的平行四边形，并检查闭合、接触、死点及用户限值。点击候选行可加载到 Model。比较不同腿长时，使用最高和最低髋高约束保持任务一致。|In Scan, enter comma-separated candidates. A zero limit disables that check. All rod counts use compatible parallelograms in the scan. Closure, contact, dead centres and configured limits determine eligibility. Load a candidate into Model. Use the high and low hip-height limits when comparing different leg lengths.",
+          "按峰值杆力排序，Pareto 前沿同时考虑峰值杆力和曲柄半径。对接近死点或阈值的候选加密采样。连杆惯量、摩擦、屈曲、间隙、碰撞、冲击及整机平衡均需另外验证。|Candidates rank by peak absolute rod force. The Pareto front compares that force with crank radius. Refine sampling near singularities and limit crossings. Link inertia, friction, buckling, clearance, collisions, impact and whole-robot balance require separate checks."
+        ],
+        "links": [
+          [
+            "#file/kneelab/scan.py",
+            "扫描实现|Scan implementation"
+          ],
+          [
+            "./model.md",
+            "模型与参数|Model and parameters"
+          ],
+          [
+            "./findings.md",
+            "初步比较结果|Initial findings"
+          ],
+          [
+            "./readme.md",
+            "本地运行与复现|Local setup and reproduction"
+          ],
+          [
+            "https://www.projectchrono.org/pychrono/",
+            "多体复核工具 PyChrono|Multibody cross-checks with PyChrono"
+          ]
+        ]
+      }
+    ]
+  },
+  "chain": {
+    "title": "链传动工作台|Chain workbench",
+    "intro": "选定链条和齿数，检查偶数链节能否闭合，再读取跨段张力、轴载荷和电机需求。|Select a chain and sprockets, fit an even link count and inspect span tensions, shaft loads and motor demand.",
+    "sections": [
+      {
+        "id": "sizing",
+        "title": "齿数与链条规格|Teeth and chain dimensions",
+        "items": [
+          "Use current linkage task 从连杆工作台导入共用任务参数，两套传动分别保存各自的配置。Ratio max 范围 1–2。齿数为整数且 z₁ ≤ z₂ ≤ floor(z₁ × ratio_max)。例如 z₁ = 19、上限 1.55 时，最大输出齿数为 29，实际传动比为 1.526。|Use current linkage task copies shared task inputs. The linkage and chain modules store separate configurations. Ratio max ranges from 1 to 2. Integer output teeth satisfy z₁ ≤ z₂ ≤ floor(z₁ × ratio_max). With 19 input teeth and a 1.55 limit, the largest output is 29 teeth, giving 1.526.",
+          "Chain data 列出节距 p、滚子或套筒直径 d₁、内节内宽 b₁、板高、销总宽和许用工作载荷。25RB、35RB 是套筒链。选齿宽时用 b₁ 并计入厂家规定的侧隙。PCD 是几何节圆直径；界面另按估算齿顶直径检查输入轮的 100 mm 默认尺寸上限，最终包络以供应商 CAD 为准。|Chain data lists pitch p, roller or bush diameter d₁, inner-plate clearance b₁, plate height, overall pin width and allowable working load. The 25RB and 35RB are bush chains. Choose tooth width using b₁ and the supplier’s axial clearance. PCD is geometric pitch diameter. The default 100 mm input envelope uses estimated tip diameter. Use supplier CAD for final packaging."
+        ],
+        "formula": "dPCD = p / sin(π/z)     dtip ≈ dPCD + 1.25p − d₁\nRmean = pz / (2π)     i = z₂ / z₁",
+        "links": [
+          [
+            "#file/kneelab/chains.json",
+            "链条目录字段|Catalogue fields"
+          ]
+        ]
+      },
+      {
+        "id": "route",
+        "title": "偶数链节与惰轮位置|Even link counts and idler fit",
+        "items": [
+          "在 Chain pitches min/max 指定范围，Fit even links 载入第一个能闭合的偶数 N。可选 B 段单惰轮或 A/B 段镜像双惰轮，均从外侧向内压。局部 x 轴从输入轮指向输出轮，+y 朝 A 段；反转力矩可使张边和松边互换。|Set Chain pitches min/max and use Fit even links to load the first routable even N. Choose a single idler on span B or a mirrored pair on A/B, pressing inward from outside. Local x points from input to output and +y toward span A. Torque reversal can swap the tight and slack sides.",
+          "Auto x + travel 以 0.05 步长试算 x/C = 0.20–0.80，用二分法求向内行程，使公切线段与包覆圆弧的长度之和等于 Np，并选行程最小的可行位置。Fixed x 只求指定位置的行程。虚线标出移动距离，绿色箭头为惰轮所受链力。|Auto x + travel samples x/C from 0.20 to 0.80 in steps of 0.05. Bisection finds the inward travel that makes the common tangents and wrap arcs sum to Np. The smallest feasible travel wins. Fixed x solves travel at the chosen position. Dashed guides mark displacement and green arrows show chain forces on the idlers.",
+          "路由检查行程、主轮包角、轮廓及非相邻段干涉。默认 35RB、19/38 齿、300 mm 中心距、15 齿惰轮时，双惰轮可配 92、94 节，单惰轮可配 92、94、96、98 节。无惰轮时长度误差上限为 0.1 mm。No solution 只显示两轮参考线，此时无有效链力。|Routing checks travel, main-wheel wrap, wheel envelopes and clearance between nonadjacent elements. With the default 35RB, 19/38 teeth, 300 mm centres and 15-tooth idlers, the mirrored pair fits 92 or 94 pitches. A single idler fits 92, 94, 96 or 98. With no idler the length tolerance is 0.1 mm. No solution displays the two-wheel reference path with no valid chain forces."
+        ],
+        "formula": "ΔR = R₂ − R₁\nL₂ = 2√(C² − ΔR²) + π(R₁ + R₂) + 2ΔR asin(ΔR/C)",
+        "links": [
+          [
+            "#file/kneelab/chain_route.py",
+            "切线、包角与闭合求解|Tangents, wrap and closure"
+          ]
+        ]
+      },
+      {
+        "id": "loads",
+        "title": "张力、支承与驱动方向|Tensions, supports and drive direction",
+        "items": [
+          "用有符号膝力矩求两跨段的张力差。Tslack 为给定松边张力。输出轮和输入轮的链力取决于进出链方向；理想自由惰轮两侧张力相等，改向仍产生轴载荷。|Signed knee torque determines the span-tension difference. Tslack is prescribed slack-side tension. Each wheel’s force depends on the incoming and outgoing directions. A free ideal idler carries equal tension on both sides and still develops a shaft load as it turns the chain.",
+          "Input / Output chain support 是各轮链力合力；Largest idler support 取单个惰轮的最大值。Total knee support 还要平衡足端力。单独指定膝力矩时无法反推足端力或膝部总支承反力。轴承对的分载还取决于间距和悬臂。|Input and Output chain support report the wheel chain resultants. Largest idler support is the highest individual idler load. Total knee support also balances the foot force. A prescribed knee torque alone does not determine foot force or total knee support. Bearing-pair loads also depend on spacing and overhang.",
+          "模组速度为 i q̇。驱动时取 τk/(iη)，反驱时取 ητk/i，零速采用驱动式。效率用于模组侧，链轮受力按理想链路计算。默认 55 N·m 和 120 rpm 对应 AKE90-8 KV35 内置减速器输出端。|Module speed is i q̇. Driving torque is τk/(iη), backdriven torque is ητk/i, and zero speed uses the driving expression. Efficiency applies on the module side. Wheel reactions use ideal chain forces. The 55 N·m and 120 rpm defaults refer to the AKE90-8 KV35 gearbox output."
+        ],
+        "formula": "ΔT = τk / R₂\nTA = Tslack + max(ΔT, 0)     TB = Tslack + max(−ΔT, 0)\nFwheel = Tout uout − Tin uin     |Fidler| = 2T sin(β/2)",
+        "links": [
+          [
+            "#file/kneelab/chain.py",
+            "受力求解实现|Force solver"
+          ],
+          [
+            "https://img.cubemars.com/products/cubemars-product-parameter/AKE90-8-KV35.pdf",
+            "CubeMars 电机数据表|CubeMars motor data sheet"
+          ]
+        ]
+      },
+      {
+        "id": "screening",
+        "title": "许用载荷、扫描与导出|Working load, scans and exports",
+        "items": [
+          "Now 取当前帧 A/B 两段中较高的张力；Peak 取完整往返周期中单段张力的最大值。工作限值为有效许用载荷除以载荷系数。以 35RB 的 480 lbf（约 2135 N）、目录倍率 1、载荷系数 1.25 为例，限值约 1708 N。峰值 2000 N 对应 117.1% 利用率，触发 Over limit。|Now shows the higher span tension at the cursor. Peak takes the highest individual span tension over the complete round trip. The working limit is effective allowable load divided by load factor. For the 35RB at 480 lbf (about 2135 N), catalogue multiplier 1 and load factor 1.25 give about 1708 N. A 2000 N peak reaches 117.1% utilisation and triggers Over limit.",
+          "缺少许用载荷时显示 Rating unknown；路由无解或无有效载荷帧时显示 No force data。部分周期不能确认全程通过。手动修改的许用载荷仅适用于选中产品。链条校核、电机力矩覆盖率和转速校核分别读取。|Missing allowable load gives Rating unknown. An unsolved route or no valid force samples gives No force data. A partial cycle cannot confirm a full pass. A rating override applies only to the selected chain product. Read chain utilisation, motor torque coverage and the speed check separately.",
+          "Scan 枚举整数齿数和偶数链节，逐个求解所选惰轮布置。Pareto 比较通过全部筛选的候选，看输出轮齿顶直径、链宽和峰值模组力矩。相同齿数下改变 N 仍可改变惰轮位置和轴力。选中候选载入工作台；Save / Open 保存配置，CSV 导出路由及载荷历程，SVG 导出当前图。|Scan enumerates integer tooth counts and even pitches, solving each candidate with the selected idler arrangement. The Pareto front compares passing candidates by output tip diameter, chain width and peak module torque. Changing N can change idler position and load even with identical teeth. Load a candidate to inspect it. Save / Open stores configurations, CSV exports the route and load history, and SVG exports the drawing."
+        ],
+        "links": [
+          [
+            "https://chains.ustsubaki.com/en-us/item/rs25-through-rs240-chains/rs35-roller-chains/35rb",
+            "Tsubaki 35RB 额定值|Tsubaki 35RB rating"
+          ],
+          [
+            "#file/tests/test_chain_route.py",
+            "独立路由及虚功测试|Route and virtual-work checks"
+          ]
+        ]
+      },
+      {
+        "id": "selection",
+        "title": "啮合与实物选型|Engagement and component selection",
+        "items": [
+          "选型同时核对节距、滚子或套筒直径、齿廓和轴向侧隙。Renold 的小驱动轮建议值为至少 19 齿；其安装手册也建议惰轮不小于最小驱动轮，至相邻链轮至少留四个节距的自由链段。|Match pitch, roller or bush diameter, tooth profile and axial clearance. Renold favours at least 19 teeth on the small drive wheel. Its installation manual generally recommends an idler at least as large as the smallest drive sprocket and four free pitches to the nearest sprocket.",
+          "Tsubaki 建议至少三齿参与惰轮啮合。按 zᵢ βᵢ/360° 估算包覆节数，11 齿惰轮对应三节约需 98.2°。以 35RB、19/33 齿、92 节、镜像 11 齿惰轮及其余默认值为例，约 45.1° 包角仅覆盖 1.38 节。求解器可报告路由闭合，三齿及四节距条件仍需人工核对。|Tsubaki recommends at least three engaged idler teeth. Estimate covered pitches as zᵢ βᵢ/360°. An 11-tooth idler needs about 98.2° for three pitches. With 35RB, 19/33 teeth, 92 pitches, mirrored 11-tooth idlers and other defaults, about 45.1° covers only 1.38 pitches. A closed route still requires separate engagement and free-span checks.",
+          "模型采用平面固定惰轮。实物复核反向弯曲、双向载荷、接头、轮毂及机壳间隙。弹簧张紧器需要刚度、行程和止挡模型；磨损、冲击、离散啮合及疲劳寿命也超出本次筛选范围。|The planar model uses fixed idlers. Check reverse bending, both torque directions, connecting links, hubs and housing clearance on hardware. A spring tensioner needs stiffness, travel and stops. Wear, impact, discrete engagement and fatigue life require further analysis."
+        ],
+        "links": [
+          [
+            "https://www.iso.org/standard/61232.html",
+            "ISO 606"
+          ],
+          [
+            "https://www.renold.com/upload/renoldswitzerland/roller_chain_designer_guide.pdf",
+            "Renold 设计手册|Renold design manual"
+          ],
+          [
+            "https://www.renoldcanada.com/media/1566420/Inst-Maint-53.pdf",
+            "Renold 安装手册，第 205 页|Renold installation manual, p. 205"
+          ],
+          [
+            "https://www.ustsubaki.com/wp-content/uploads/2023-Tsubaki-Sprocket-Cat-update-v12-reduced.pdf",
+            "Tsubaki 链轮目录|Tsubaki sprocket catalogue"
+          ],
+          [
+            "https://chains.ustsubaki.com/en-us/item/rs25-through-rs240-chains/rs25-roller-chains/25rb",
+            "Tsubaki 25RB"
+          ],
+          [
+            "https://www.iwis.com/en-en/print-product/4735",
+            "iwis 05B-1"
+          ],
+          [
+            "https://chains.ustsubaki.com/en-us/item/rs25-through-rs240-chains/rs40-roller-chains/40rb",
+            "Tsubaki 40RB"
+          ],
+          [
+            "https://www.iwis.com/as-handbook/iwis-handbook-for-chain-engineering-design-and-construction.pdf",
+            "iwis 工程手册|iwis engineering handbook"
+          ],
+          [
+            "https://tt-net.tsubakimoto.co.jp/tecs/engd/cdc/engd_cdc_sen.asp?lang=en",
+            "Tsubaki 选型流程|Tsubaki selection procedure"
+          ]
+        ]
+      }
+    ]
+  }
+}

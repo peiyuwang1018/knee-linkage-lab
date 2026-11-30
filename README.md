@@ -24,7 +24,7 @@ Choose a single outside idler on span B or a mirrored pair on A/B. The tool sear
 
 **Chain data** displays pitch, roller/bush diameter, inner-plate clear spacing, plate height, overall pin width, allowable load and manufacturer links. Sprocket tooth width must account for clearance within the inner spacing. Missing allowable load remains unrated.
 
-The modules keep independent configurations. **Use current linkage task** copies shared task inputs. The browser Guide and [chain guide](static/chain-guide.html) explain formulas, limits and the route solver. The Python test suite includes independent force/moment and idler virtual-work checks.
+The modules keep independent configurations. **Use current linkage task** copies shared task inputs. The [Chain workbench chapter](https://peiyuwang1018.github.io/knee-linkage-lab/wiki.html#chain) covers even-link fitting, ideal forces, working loads and component selection. The Python test suite includes independent force/moment and idler virtual-work checks.
 
 ## What it helps answer
 
@@ -67,7 +67,7 @@ python3 cli.py cycle --config examples/default.json --out output/my-cycle
 python3 cli.py scan --config examples/default.json --out output/my-scan
 ```
 
-`benchmark.py` writes controlled comparisons, stiffness sensitivity and the default Pareto front to `output/phase-benchmark/`. Outputs are model predictions, not measurements. The browser's Guide explains assumptions and signs. See [Model and parameters](docs/Model.md) for the rod model and [Chain guide](static/chain-guide.html) for chain routing and loading.
+`benchmark.py` writes controlled comparisons, stiffness sensitivity and the default Pareto front to `output/phase-benchmark/`. Outputs are model predictions, not measurements. The [Linkage workbench chapter](https://peiyuwang1018.github.io/knee-linkage-lab/wiki.html#linkage) explains controls and signs. See [Model and parameters](docs/Model.md) for the rod model and the [Chain workbench chapter](https://peiyuwang1018.github.io/knee-linkage-lab/wiki.html#chain) for chain routing and loading.
 
 ## Model scope
 

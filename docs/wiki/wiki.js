@@ -13,8 +13,10 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const n=(v,d=2)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
 const H=(id,txt,cls='')=>`<a href="#${esc(id)}" class="${cls}">${esc(txt)}</a>`;
 const F=(path,txt)=>H('file/'+path,txt||path,'txtlink codepath');
-const paths=['home','trace','map','files','verify'];
-const titles=['计算手册|Handbook','逐帧计算单|Frame worksheet','代码架构|Code architecture','源文件索引|Source index','复算与边界|Reproduction & limits'];
+const chapters=data.operations;
+const chapterKeys=Object.keys(chapters);
+const paths=['home','trace','map','files','verify',...chapterKeys];
+const titles=['计算手册|Handbook','逐帧计算单|Frame worksheet','代码架构|Code architecture','源文件索引|Source index','复算与边界|Reproduction & limits',...chapterKeys.map(key=>chapters[key].title)];
 const groups={
  inputs:{label:'配置与算例|Inputs & examples',icon:'🧰'},
  mechanics:{label:'杆力与结果|Linkage & results',icon:'📐'},
@@ -25,17 +27,50 @@ const groups={
 };
 const subtitles=['工作台导览|Handbook overview','足端力怎样分给两根杆|From foot load to rod forces','一次请求经过哪些文件|Trace a request','逐文件阅读实现|Browse the implementation','用手算与测试核对结果|Check a result independently'];
 const mark=`<svg class="mark" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="9" fill="#1d2933"/><path d="m12 10 18 12-15 13" stroke="#dbeafa" stroke-width="4.5" fill="none"/><path d="m15 8 20 13-16 16" stroke="#ea9956" stroke-width="1.5" fill="none"/><g fill="#1d2933" stroke="#f6f8fa" stroke-width="2"><circle cx="12" cy="10" r="3"/><circle cx="30" cy="22" r="4"/><circle cx="15" cy="35" r="3"/></g></svg>`;
-function page(){let target;try{target=decodeURIComponent(location.hash.slice(1))}catch{target='home'}if(target==='verify/reading-order')return 'verify';return paths.includes(target)||target.startsWith('file/')&&files.has(target.slice(5))?target:'home'}
+function page(){
+ let target;
+ try{target=decodeURIComponent(location.hash.slice(1))}catch{return 'home'}
+ if(target==='verify/reading-order')return 'verify';
+ if(target==='file/static/guide.html')return 'linkage';
+ if(target==='file/static/chain-guide.html')return 'chain';
+ const chapter=target.split('/')[0];
+ if(chapterKeys.includes(chapter))return chapter;
+ return paths.includes(target)||target.startsWith('file/')&&files.has(target.slice(5))?target:'home';
+}
+function workbenchUrl(chapter){
+ const filename=chapter==='chain'?'chain.html':'index.html';
+ return siteAsset('./'+filename);
+}
+function siteAsset(href){
+ if(location.protocol==='file:'&&href.startsWith('./'))return 'https://peiyuwang1018.github.io/knee-linkage-lab/'+href.slice(2);
+ return href;
+}
 function headingIcon(icon){return `<span class="heading-emoji" aria-hidden="true">${icon}</span>`}
 function brief(title,subtitle,lead='',icon=''){return `<div class="eyebrow">${esc(L(subtitle))}</div><h1>${icon?headingIcon(icon):''}${esc(L(title))}</h1>${lead?`<p class="intro">${esc(L(lead))}</p>`:''}`}
-function navItem(id,title,index,current){return `<a class="nav${current===id?' active':''}" href="#${id}" ${current===id?'aria-current="page"':''}><i aria-hidden="true">${['⌂','∑','⋈','≡','✓'][index]}</i>${esc(L(title))}</a>`}
+function navItem(id,title,index,current){return `<a class="nav${current===id?' active':''}" href="#${id}" ${current===id?'aria-current="page"':''}><i aria-hidden="true">${['⌂','∑','⋈','≡','✓','↔','⚙'][index]}</i>${esc(L(title))}</a>`}
 function chrome(current){
  const selected=current.startsWith('file/')?'files':current;
- $('rail').innerHTML=`<div class="brandgroup"><a class="brand" href="#home">${mark}<div><b>Knee Linkage Lab</b><small>Mechanics handbook</small></div></a></div><label><input class="search" id="search" type="search" aria-label="${L('搜索手册|Search handbook')}" placeholder="${L('搜索文件或原理…|Search files or principles…')}"></label><div class="searchhits" id="hits" aria-live="polite"></div><nav><div class="groupname">${L('阅读导航|HANDBOOK')}</div>${paths.map((x,i)=>navItem(x,titles[i],i,selected)).join('')}<div class="groupname">${L('常用源码|SOURCE SHORTCUTS')}</div>${[M,S,'tests/test_mechanics.py'].map(p=>H('file/'+p,p.split('/').pop(),'nav codepath')).join('')}</nav><div class="railfoot">Quadrunoid · Knee Linkage Lab<br>Python / JavaScript</div>`;
- $('bar').innerHTML=`<button class="menu smallbtn" id="menu" aria-controls="rail" aria-expanded="${document.body.classList.contains('open')}">☰ ${L('目录|Menu')}</button><span>Wiki / ${esc(L(titles[paths.indexOf(selected)]))}</span><div class="tools"><div class="lang" aria-label="Language"><button data-lang="en" class="${lang==='en'?'on':''}" aria-pressed="${lang==='en'}" lang="en">EN</button><button data-lang="zh" class="${lang==='zh'?'on':''}" aria-pressed="${lang==='zh'}" lang="zh">中文</button></div><a class="barlink" href="${location.protocol==='file:'?'https://peiyuwang1018.github.io/knee-linkage-lab/':'./index.html'}">${L('计算工作台|Workbench')}</a></div>`;
- $('search').oninput=e=>{const term=e.target.value.trim().toLowerCase();const hits=data.files.filter(f=>(f.path+' '+f.title+' '+f.body+' '+f.rule).toLowerCase().includes(term));$('hits').innerHTML=!term?'':hits.length?hits.map(f=>H('file/'+f.path,f.path,'hit')).join(''):`<span class="searchempty">${L('没有匹配文件|No matching files')}</span>`};
+ $('rail').innerHTML=`<div class="brandgroup"><a class="brand" href="#home">${mark}<div><b>Knee Linkage Lab</b><small>Mechanics handbook</small></div></a></div><label><input class="search" id="search" type="search" aria-label="${L('搜索手册|Search handbook')}" placeholder="${L('搜索文件或原理…|Search files or principles…')}"></label><div class="searchhits" id="hits" aria-live="polite"></div><nav><div class="groupname">${L('阅读导航|HANDBOOK')}</div>${paths.slice(0,5).map((x,i)=>navItem(x,titles[i],i,selected)).join('')}<div class="groupname">${L('工作台操作|WORKBENCH OPERATION')}</div>${chapterKeys.map(x=>navItem(x,chapters[x].title,paths.indexOf(x),selected)).join('')}<div class="groupname">${L('常用源码|SOURCE SHORTCUTS')}</div>${[M,S,'tests/test_mechanics.py'].map(p=>H('file/'+p,p.split('/').pop(),'nav codepath')).join('')}</nav><div class="railfoot">Quadrunoid · Knee Linkage Lab<br>Python / JavaScript</div>`;
+ $('bar').innerHTML=`<button class="menu smallbtn" id="menu" aria-controls="rail" aria-expanded="${document.body.classList.contains('open')}">☰ ${L('目录|Menu')}</button><span>Wiki / ${esc(L(titles[paths.indexOf(selected)]))}</span><div class="tools"><div class="lang" aria-label="Language"><button data-lang="en" class="${lang==='en'?'on':''}" aria-pressed="${lang==='en'}" lang="en">EN</button><button data-lang="zh" class="${lang==='zh'?'on':''}" aria-pressed="${lang==='zh'}" lang="zh">中文</button></div><a class="barlink" href="${workbenchUrl(current==='chain'||(current.startsWith('file/')&&files.get(current.slice(5))?.group==='chain')?'chain':'linkage')}">${L('计算工作台|Workbench')}</a></div>`;
+ $('search').oninput=e=>{
+  const term=e.target.value.trim().toLowerCase();
+  if(!term){$('hits').innerHTML='';return}
+  const hits=[];
+  for(const key of chapterKeys){
+   const chapter=chapters[key];
+   if(chapter.title.toLowerCase().includes(term))hits.push(H(key,L(chapter.title),'hit'));
+   for(const topic of chapter.sections){
+    if([topic.title,...topic.items,topic.formula||''].join(' ').toLowerCase().includes(term))
+     hits.push(H(key+'/'+topic.id,L(topic.title),'hit'));
+   }
+  }
+  for(const f of data.files){
+   if([f.path,f.title,f.body,f.rule].join(' ').toLowerCase().includes(term))hits.push(H('file/'+f.path,f.path,'hit'));
+  }
+  $('hits').innerHTML=hits.join('')||`<span class="searchempty">${L('没有匹配条目|No matching entries')}</span>`;
+ };
  $('menu').onclick=()=>{$('menu').setAttribute('aria-expanded',String(document.body.classList.toggle('open')))};
- document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;const u=new URL(location.href);u.searchParams.set('lang',lang);try{history.replaceState(null,'',u)}catch{}render()});
+ document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;const u=new URL(location.href);u.searchParams.set('lang',lang);try{history.replaceState(null,'',u)}catch{}render();if(chapterKeys.includes(page()))positionPage()});
 }
 function sourceLine(path,needle){const i=files.get(path).source.findIndex(s=>s.includes(needle));if(i<0)throw Error('Missing source anchor '+path+' '+needle);return i+1}
 
@@ -164,8 +199,23 @@ function chart(){
 }
 function compactFacts(){const r=R();return `<div class="facts">${[[L('足端反力|Foot force'),n(r.fz,1)+' N'],[L('膝力矩|Knee moment'),n(r.tau_out,2)+' N·m'],[L('输出盘弹性转角|Elastic twist'),n(r.twist_deg,4)+'°']].map(([k,v])=>`<div class="fact"><small>${k}</small><b>${v}</b></div>`).join('')}</div>`}
 function slider(){return `<label class="ctl" for="frame">${L('周期游标|Cycle cursor')} <output id="frameVal">${n(R().t)} s · ${frame}/240</output></label><input class="plateslider" type="range" id="frame" min="0" max="240" value="${frame}" aria-label="${L('采样帧|Sample frame')}">`}
+function operationPage(key){
+ const chapter=chapters[key];
+ const jump=chapter.sections.map(topic=>H(key+'/'+topic.id,esc(L(topic.title)),'btn')).join('');
+ const sections=chapter.sections.map(topic=>{
+  const items=topic.items.map(item=>`<li>${esc(L(item))}</li>`).join('');
+  const links=(topic.links||[]).map(([url,label])=>`<a href="${esc(siteAsset(url))}">${esc(L(label))}</a>`).join('');
+  return `<section class="section cut operation-topic" id="${key}-${topic.id}"><h2>${esc(L(topic.title))}</h2>
+   <ul class="formula-list">${items}</ul>${topic.formula?`<pre class="math">${esc(topic.formula)}</pre>`:''}
+   ${links?`<div class="operation-links">${links}</div>`:''}</section>`;
+ }).join('');
+ return brief(chapter.title,'工作台操作|Workbench operation',chapter.intro,key==='chain'?'🔗':'📐')
+  +`<nav class="tabs" aria-label="${L('本章目录|In this chapter')}">${jump}</nav>${sections}
+  <div class="actions"><a class="btn primary" href="${workbenchUrl(key)}">${L('打开工作台|Open workbench')}</a>${H('home',L('手册首页|Handbook home'),'btn')}</div>`;
+}
 function home(){
  return `<section class="hero"><div>${brief('膝关节杆力计算手册|Knee linkage mechanics','Knee Linkage Lab / Wiki','模型根据给定的膝角轨迹计算各杆轴力。每个采样点记录足端反力、膝力矩、杆件拉压和支承反力。|The model calculates rod forces for a prescribed knee motion. Each sample records the ground reaction, knee moment, tension or compression in each rod, and loads at both supports.')}<div class="actions">${H('trace',L('打开逐帧计算单|Explore a frame'),'btn primary')}${H('map',L('查看代码架构|Explore the code'),'btn')}</div></div><div><div id="diagram">${mechanism()}</div>${slider()}</div></section>
+ <div class="operation-links home-workbenches">${chapterKeys.map(key=>H(key,L(chapters[key].title),'txtlink')).join('')}</div>
  <section class="cut"><h2>${L('从这里读起|Reading paths')}</h2><div class="cards">${[['∑','trace','两杆分载|Load sharing between rods','拖动姿态或改变刚度比，逐项核对力臂、杆力与力矩平衡。|Move through the cycle or change the stiffness ratio to check moment arms, rod forces and equilibrium.'],['⌘','map','跟踪一次调用|Follow one call','在网页、本机和命令行路径之间切换，点选模块查看其实现。|Switch between browser, local and CLI paths. Select a module to inspect its implementation.'],['≈','verify','复现解析算例|Reproduce a hand check','120 N·m 两杆解析解、默认周期的对照数值和测试命令。|Hand calculation at 120 N·m, reference values for the default cycle and test commands.']].map(([icon,id,t,b])=>`<a class="card" href="#${id}"><span class="icon">${icon}</span><h3>${L(t)}</h3><p>${L(b)}</p></a>`).join('')}</div></section><section class="section"><h2>${L('默认算例|Default case')}</h2><p class="intro">${L('两根杆共用输入盘和输出盘。大腿轴距 300 mm，小腿长 340 mm，两盘曲柄半径均为 60 mm，两杆相位相差 90°。给定膝角轨迹，逐点计算理想平面机构的载荷。|Two rods connect common input and output discs. The axes are 300 mm apart, the shank is 340 mm long and the cranks have 60 mm radii and a 90° phase spacing. Prescribed knee motion determines the loads in this planar model.')}</p>${F('examples/default.json')}</section>`;
 }
 
@@ -269,7 +319,7 @@ node --test tests/test_analysis.cjs`)}<table class="params"><thead><tr><th>${L('
 function render(focusTarget){
  const id=page();document.documentElement.lang=lang==='en'?'en':'zh-CN';
  chrome(id);const main=$('content');
- main.innerHTML=id==='home'?home():id==='trace'?worksheet():id==='map'?mapPage():id==='files'?indexPage():id==='verify'?verify():filePage(files.get(id.slice(5)));
+ main.innerHTML=id==='home'?home():id==='trace'?worksheet():id==='map'?mapPage():id==='files'?indexPage():id==='verify'?verify():chapterKeys.includes(id)?operationPage(id):filePage(files.get(id.slice(5)));
  document.title=(id.startsWith('file/')?id.slice(5):L(titles[paths.indexOf(id)]))+' · Knee Linkage Lab';
  if($('frame')){$('frame').oninput=e=>{frame=Number(e.target.value);syncFrame()};syncFrame()}
  const switcher=(name,update)=>document.querySelectorAll('[data-'+name+']').forEach(b=>b.onclick=()=>{const v=b.dataset[name];update(v);render({name,v})});
@@ -278,7 +328,10 @@ function render(focusTarget){
  if(focusTarget)document.querySelector(`[data-${focusTarget.name}="${focusTarget.v}"]`)?.focus({preventScroll:true});
 }
 function positionPage(){
- if(location.hash==='#verify/reading-order')$('reading-order')?.scrollIntoView({behavior:'instant'});
+ const [route,section]=location.hash.slice(1).split('/');
+ const anchor=route==='verify'&&section==='reading-order'?'reading-order':chapterKeys.includes(route)&&section?route+'-'+section:'';
+ const target=$(anchor);
+ if(target)target.scrollIntoView({behavior:'instant'});
  else window.scrollTo({top:0,behavior:'instant'});
 }
 window.addEventListener('hashchange',()=>{document.body.classList.remove('open');render();positionPage();$('content').focus({preventScroll:true})});
@@ -286,4 +339,4 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.class
 document.addEventListener('click',e=>{if(e.target.closest('#rail a')){document.body.classList.remove('open');$('menu')?.setAttribute('aria-expanded','false')}});
 $('skip').onclick=e=>{e.preventDefault();$('content').focus()};
 render();
-if(location.hash==='#verify/reading-order')requestAnimationFrame(positionPage);
+if(location.hash.includes('/'))requestAnimationFrame(positionPage);
