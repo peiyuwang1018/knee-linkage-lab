@@ -34,6 +34,14 @@
 !/tests/test_chain_route.py
 !/tests/test_analysis.cjs
 /docs/*
+!/docs/wiki/
+/docs/wiki/*
+!/docs/wiki/build.py
+!/docs/wiki/layout.html
+!/docs/wiki/files.json
+!/docs/wiki/prism.js
+!/docs/wiki/wiki.js
+!/docs/wiki/wiki.css
 !/docs/Model.md
 !/docs/Initial-findings.en.md
 !/docs/workbench.png

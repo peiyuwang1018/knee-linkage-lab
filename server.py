@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 from kneelab.api import dispatch, GET_PATHS, POST_PATHS
+from docs.wiki.build import make_wiki
 
 ROOT=Path(__file__).resolve().parent
 
@@ -32,6 +33,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.trusted():return self.reply(403,{"error":"Local requests only."})
         path=urlparse(self.path).path
+        if path=="/wiki.html":return self.reply(200,make_wiki(),"text/html; charset=utf-8")
         if path in GET_PATHS:return self.reply(200,dispatch(path))
         if path in ("/","/index.html"):file=ROOT/"static/index.html"
         elif path in ("/runtime.js","/app.js","/analysis.js","/style.css","/guide.html","/chain.html","/chain.js","/chain.css","/chain-guide.html"):file=ROOT/"static"/path[1:]

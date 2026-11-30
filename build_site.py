@@ -2,6 +2,7 @@
 """Build a GitHub Pages artifact from reviewed public assets and shared Python code."""
 import json
 from pathlib import Path
+from docs.wiki.build import make_wiki
 
 ROOT = Path(__file__).resolve().parent
 
@@ -22,6 +23,7 @@ def build(destination=None):
     for name, source in {'model.md': 'docs/Model.md', 'findings.md': 'docs/Initial-findings.en.md',
                          'readme.md': 'README.md'}.items():
         (out / name).write_bytes((ROOT / source).read_bytes())
+    (out / 'wiki.html').write_text(make_wiki(), encoding='utf-8')
     (out / '.nojekyll').touch()
     return out
 

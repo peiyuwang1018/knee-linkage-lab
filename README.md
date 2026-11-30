@@ -1,5 +1,7 @@
 # Knee Linkage Lab
 
+[**Mechanics Wiki (EN / 中文)**](https://peiyuwang1018.github.io/knee-linkage-lab/wiki.html) · For a local preview, run `python3 launcher.py` and select **Wiki**. The static build includes a standalone `_site/wiki.html`.
+
 An interactive Python workbench for exploring planar knee transmissions with parallel rod groups or chain drives. Adjust geometry, phase spacing, motion range and loading; inspect signed rod forces, force arrows, input torque and support reactions throughout a cycle.
 
 Prepared by Peiyu Wang. UI / chain module v0.9; rod solver v0.4.0.

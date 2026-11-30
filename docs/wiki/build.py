@@ -1,0 +1,46 @@
+"""Build a portable handbook from the checked-out sources and actual solver frames."""
+import json
+import math
+from pathlib import Path
+
+from kneelab.model import Config, cycle, geometry
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+
+
+def make_wiki():
+    files = json.loads((HERE / "files.json").read_text())
+    for file in files:
+        lines = (ROOT / file["path"]).read_text().splitlines()
+        file["line"] = next(i for i, line in enumerate(lines, 1) if file["anchor"] in line)
+        file["source"] = lines
+
+    base = json.loads((ROOT / "examples/default.json").read_text())
+    cases = {}
+    for ratio in (0.5, 1, 2):
+        config = Config.from_dict({**base, "k2_ratio": ratio})
+        result = cycle(config)
+        frames = []
+        for row in result["rows"]:
+            if not row["valid"]:
+                raise ValueError("The handbook example requires a complete default motion.")
+            g, error = geometry(config, math.radians(row["q_deg"] + config.clocking_deg))
+            if error:
+                raise ValueError(error)
+            keys = ("t", "q_deg", "qdot", "qddot", "hip", "knee", "foot", "A", "B",
+                    "fz", "tau_out", "tau_in", "forces", "motor_speed", "motor_power",
+                    "reaction_input", "reaction_knee", "twist_deg", "torsional_stiffness",
+                    "moment_residual", "power_residual", "closure_m")
+            frames.append({**{key: row[key] for key in keys}, "arm": g["arm_out"],
+                           "beta": math.degrees(g["beta"])})
+        cases[str(ratio)] = {"rows": frames, "summary": result["summary"]}
+
+    payload = json.dumps({"files": files, "cases": cases, "base": base},
+                         ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    # Inline JSON must not be able to terminate the HTML script element.
+    payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return ((HERE / "layout.html").read_text()
+            .replace("<!--WIKI_STYLE-->", (HERE / "wiki.css").read_text())
+            .replace("<!--WIKI_SCRIPT-->", (HERE / "prism.js").read_text() + "\n" + (HERE / "wiki.js").read_text())
+            .replace("<!--WIKI_DATA-->", payload))
