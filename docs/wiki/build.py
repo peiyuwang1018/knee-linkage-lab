@@ -1,4 +1,5 @@
 """Build a portable handbook from the checked-out sources and actual solver frames."""
+import base64
 import json
 import math
 from pathlib import Path
@@ -41,7 +42,12 @@ def make_wiki():
                          ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     # Inline JSON must not be able to terminate the HTML script element.
     payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    assets = HERE / "math-assets"
+    font = base64.b64encode((assets / "latinmodernmath.woff2").read_bytes()).decode("ascii")
+    style = (HERE / "wiki.css").read_text().replace("__MATH_FONT__", font)
+    style += "\n/* " + (assets / "FONT-LICENSE.txt").read_text() + " */"
+    scripts = ("prism.js", "math-assets/temml.min.js", "equations.js", "wiki.js")
     return ((HERE / "layout.html").read_text()
-            .replace("<!--WIKI_STYLE-->", (HERE / "wiki.css").read_text())
-            .replace("<!--WIKI_SCRIPT-->", (HERE / "prism.js").read_text() + "\n" + (HERE / "wiki.js").read_text())
+            .replace("<!--WIKI_STYLE-->", style)
+            .replace("<!--WIKI_SCRIPT-->", "\n".join((HERE / script).read_text() for script in scripts))
             .replace("<!--WIKI_DATA-->", payload))

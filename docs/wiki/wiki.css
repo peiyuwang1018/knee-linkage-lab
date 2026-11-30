@@ -201,3 +201,39 @@ details{margin:12px 0}summary{cursor:pointer;color:var(--brand);font-weight:650}
 .operation-topic{max-width:86ch;scroll-margin-top:14px}
 .operation-links{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:13px}
 .home-workbenches{margin:0 0 20px}
+
+@font-face{
+  font-family:"Wiki Latin Modern Math";
+  src:url("data:font/woff2;base64,__MATH_FONT__") format("woff2");
+  font-display:swap;
+}
+#stage math,.printstep math,#symbol-tip math{
+  font-family:"Wiki Latin Modern Math","Cambria Math",math;
+  font-weight:normal;
+  letter-spacing:normal;
+}
+.formula-block{display:grid;gap:.65em;min-width:0;margin:12px 0;font-size:1.04rem}
+.formula-block.symbolic{padding:12px 14px;border-inline-start:3px solid #91adc9;background:#f4f7fb}
+.formula-block.evaluated{color:#244d79;padding:3px 0}
+.formula-row{display:flex;align-items:baseline;gap:.45em 1.4em;flex-wrap:wrap;min-width:0}
+.formula-expression{max-width:100%;overflow-x:auto;padding:.22em 2px .3em;scrollbar-width:thin}
+.formula-row small{font:inherit;font-family:inherit;font-size:.73rem;color:#596879}
+.calculation-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.2rem 1rem;flex-wrap:wrap;margin-bottom:.5rem}
+.calculation-heading h2{margin-bottom:0}
+.calculation-heading span{color:var(--muted);font-size:.78rem}
+[data-symbol]{cursor:help}
+#stage p [data-symbol]{text-decoration:underline dotted #9eafc1;text-underline-offset:.2em}
+[data-symbol]:focus-visible,[data-symbol][aria-describedby]{outline:1px solid #7f9fc1;outline-offset:1px;background:#dfebf7;border-radius:2px}
+#symbol-tip{position:fixed;z-index:50;width:max-content;max-width:min(17rem,calc(100vw - 16px));padding:10px 13px;border:1px solid #b7c9db;border-radius:6px;background:#fff;color:#203247;box-shadow:0 4px 16px #1b395021;font-size:.84rem;line-height:1.45}
+#symbol-tip[hidden]{display:none}
+.symbol-heading{display:flex;align-items:baseline;justify-content:space-between;gap:1.6em}
+.symbol-heading math{font-size:1.15rem}
+.symbol-heading span{color:#4b6682;font-size:.78rem}
+#symbol-tip p{margin:.3em 0 0}
+@media print{
+  #symbol-tip{display:none!important}
+  .formula-block{break-inside:avoid;margin:5px 0;gap:.15em;font-size:10pt}
+  .formula-block.symbolic{padding:3px 6px}
+  .formula-expression{overflow:visible}
+  [data-symbol]{text-decoration:none}
+}
