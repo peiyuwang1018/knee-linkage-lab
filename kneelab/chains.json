@@ -1,6 +1,6 @@
 {
-  "reviewed": "2026-11-15",
-  "notes": "Single-strand catalog references. Maximum allowable load is not breaking strength. Connector, lubrication, fatigue, wear and manufacturer application factors still require verification. Width is chain pin width, not assembly width.",
+  "reviewed": "2026-12-01",
+  "notes": "Allowable loads apply to the complete chain as catalogued. Width uses the listed pin dimension. Check connecting links, running clearance, lubrication, fatigue and manufacturer application factors for the installation.",
   "items": [
     {
       "id": "tsubaki25",
@@ -14,7 +14,24 @@
       "breaking_n": 3469.61286,
       "source": "https://chains.ustsubaki.com/en-us/item/rs25-through-rs240-chains/rs25-roller-chains/25rb",
       "note": "140 lbf maximum allowable; riveted pin width. Connector envelope must be checked.",
-      "inner_width_mm": 3.175
+      "inner_width_mm": 3.175,
+      "strands": 1
+    },
+    {
+      "id": "tsubaki25_2",
+      "name": "Tsubaki 25-2RB · ANSI 25 duplex",
+      "type": "Bush chain",
+      "pitch_mm": 6.35,
+      "roller_mm": 3.302,
+      "plate_height_mm": 5.842,
+      "width_mm": 15.0114,
+      "allowable_n": 1067.5731877,
+      "breaking_n": 6939.2257198,
+      "source": "https://chains.ustsubaki.com/item/rs25-through-rs240-chains/rs25-roller-chains/25-2rb",
+      "note": "240 lbf maximum allowable for the duplex chain. Pin width uses L1+L2. Check the connector envelope separately.",
+      "inner_width_mm": 3.175,
+      "strands": 2,
+      "transverse_pitch_mm": 6.4008
     },
     {
       "id": "iwis05b",
@@ -28,7 +45,8 @@
       "breaking_n": 4400,
       "source": "https://www.iwis.com/en-en/print-product/4735",
       "note": "9.2 mm connecting-link width. Catalog lists breaking strength only here; enter a manufacturer-supported allowable load to assess capacity.",
-      "inner_width_mm": 3.16
+      "inner_width_mm": 3.16,
+      "strands": 1
     },
     {
       "id": "tsubaki35",
@@ -42,7 +60,24 @@
       "breaking_n": 7828.870043,
       "source": "https://chains.ustsubaki.com/en-us/item/rs25-through-rs240-chains/rs35-roller-chains/35rb",
       "note": "480 lbf maximum allowable; 0.531 in connecting-pin width. Rollerless (bush) chain.",
-      "inner_width_mm": 4.7752
+      "inner_width_mm": 4.7752,
+      "strands": 1
+    },
+    {
+      "id": "tsubaki35_2",
+      "name": "Tsubaki 35-2RB · ANSI 35 duplex",
+      "type": "Bush chain",
+      "pitch_mm": 9.525,
+      "roller_mm": 5.08,
+      "plate_height_mm": 8.9916,
+      "width_mm": 22.8092,
+      "allowable_n": 3603.0595084,
+      "breaking_n": 15657.7400857,
+      "source": "https://chains.ustsubaki.com/item/rs25-through-rs240-chains/rs35-roller-chains/35-2rb",
+      "note": "810 lbf maximum allowable for the duplex chain. Pin width uses L1+L2. Check the connector envelope separately.",
+      "inner_width_mm": 4.7752,
+      "strands": 2,
+      "transverse_pitch_mm": 10.1346
     },
     {
       "id": "tsubaki40",
@@ -56,7 +91,8 @@
       "breaking_n": 13900.692547,
       "source": "https://chains.ustsubaki.com/en-us/item/rs25-through-rs240-chains/rs40-roller-chains/40rb",
       "note": "810 lbf maximum allowable; maximum of listed pin widths.",
-      "inner_width_mm": 7.9248
+      "inner_width_mm": 7.9248,
+      "strands": 1
     }
   ]
 }

@@ -304,8 +304,9 @@ def evaluate(c, rows=None, include_rows=True, solved_geometry=None):
 def scan(data=None, chain_ids=None):
     c=ChainConfig.from_dict(data)
     if chain_ids is None: chain_ids=list(ITEMS)
-    if not isinstance(chain_ids,list) or not chain_ids or len(chain_ids)>5 or any(x not in ITEMS and x!='custom' for x in chain_ids):
-        raise ValueError('Choose one to five known chain types.')
+    if (not isinstance(chain_ids, list) or not chain_ids or len(chain_ids) > len(ITEMS) + 1
+            or any(not isinstance(ident, str) or (ident not in ITEMS and ident != 'custom') for ident in chain_ids)):
+        raise ValueError('Select chain types from the catalogue or choose Custom.')
     chain_ids=list(dict.fromkeys(chain_ids)); tasks=task_rows(c)
     candidates=[]; rejected={}; pairs=0
     def reject(reason): rejected[reason]=rejected.get(reason,0)+1

@@ -18,7 +18,7 @@ Long scans can be cancelled without freezing the page. For large sweeps or fully
 
 ## Chain module (v0.9)
 
-Open **Chain** or visit `http://127.0.0.1:8786/chain.html`. Compare four catalog products or a custom chain, with integer teeth and even link-count ranges. Output teeth now follow the ratio limit directly; the minimum is fixed at 1 and ratio_max cannot exceed 2. Estimated input tooth-tip diameter defaults to a 100 mm limit. For the current compact knee study, set this limit to 70 mm. This is a configurable package constraint, not a change to the catalog dimensions.
+Open **Chain** or visit `http://127.0.0.1:8786/chain.html`. Compare six catalog products, including Tsubaki 25-2RB and 35-2RB duplex chains, or a custom chain, with integer teeth and even link-count ranges. Output teeth now follow the ratio limit directly; the minimum is fixed at 1 and ratio_max cannot exceed 2. Estimated input tooth-tip diameter defaults to a 100 mm limit. For the current compact knee study, set this limit to 70 mm. This is a configurable package constraint, not a change to the catalog dimensions.
 
 Choose a single outside idler on span B or a mirrored pair on A/B. The tool searches a longitudinal grid and solves inward travel to close the circular pitch path for each even N, rejecting travel/wrap/interference failures. Shaft and idler reactions follow the solved tangent directions. This is a fixed-idler model, without spring tensioner dynamics or discrete tooth engagement.
 

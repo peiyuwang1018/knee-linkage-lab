@@ -161,6 +161,7 @@
         "title": "许用载荷、扫描与导出|Working load, scans and exports",
         "items": [
           "Now 取当前帧 A/B 两段中较高的张力；Peak 取完整往返周期中单段张力的最大值。工作限值为有效许用载荷除以载荷系数。以 35RB 的 480 lbf（约 2135 N）、目录倍率 1、载荷系数 1.25 为例，限值约 1708 N。峰值 2000 N 对应 117.1% 利用率，触发 Over limit。|Now shows the higher span tension at the cursor. Peak takes the highest individual span tension over the complete round trip. The working limit is effective allowable load divided by load factor. For the 35RB at 480 lbf (about 2135 N), catalogue multiplier 1 and load factor 1.25 give about 1708 N. A 2000 N peak reaches 117.1% utilisation and triggers Over limit.",
+          "25-2RB 和 35-2RB 的整链许用载荷分别为 1068 N 和 3603 N。与计算的整链紧边张力乘以载荷系数后的结果比较。双排链轮与带齿惰轮的齿列中心距须匹配目录中的 C。|The complete 25-2RB and 35-2RB chains are rated at 1068 N and 3603 N respectively. Compare each rating with the total tight-side tension multiplied by the load factor. Match the tooth-row spacing of duplex sprockets and toothed idlers to the listed transverse pitch C.",
           "缺少许用载荷时显示 Rating unknown；路由无解或无有效载荷帧时显示 No force data。部分周期不能确认全程通过。手动修改的许用载荷仅适用于选中产品。链条校核、电机力矩覆盖率和转速校核分别读取。|Missing allowable load gives Rating unknown. An unsolved route or no valid force samples gives No force data. A partial cycle cannot confirm a full pass. A rating override applies only to the selected chain product. Read chain utilisation, motor torque coverage and the speed check separately.",
           "Scan 枚举整数齿数和偶数链节，逐个求解所选惰轮布置。Pareto 比较通过全部筛选的候选，看输出轮齿顶直径、链宽和峰值模组力矩。相同齿数下改变 N 仍可改变惰轮位置和轴力。选中候选载入工作台；Save / Open 保存配置，CSV 导出路由及载荷历程，SVG 导出当前图。|Scan enumerates integer tooth counts and even pitches, solving each candidate with the selected idler arrangement. The Pareto front compares passing candidates by output tip diameter, chain width and peak module torque. Changing N can change idler position and load even with identical teeth. Load a candidate to inspect it. Save / Open stores configurations, CSV exports the route and load history, and SVG exports the drawing."
         ],
@@ -203,6 +204,14 @@
           [
             "https://chains.ustsubaki.com/en-us/item/rs25-through-rs240-chains/rs25-roller-chains/25rb",
             "Tsubaki 25RB"
+          ],
+          [
+            "https://chains.ustsubaki.com/item/rs25-through-rs240-chains/rs25-roller-chains/25-2rb",
+            "Tsubaki 25-2RB"
+          ],
+          [
+            "https://chains.ustsubaki.com/item/rs25-through-rs240-chains/rs35-roller-chains/35-2rb",
+            "Tsubaki 35-2RB"
           ],
           [
             "https://www.iwis.com/en-en/print-product/4735",

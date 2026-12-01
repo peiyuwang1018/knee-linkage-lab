@@ -60,6 +60,23 @@ class ChainMechanicsTests(unittest.TestCase):
         self.assertEqual(r['summary']['state'],'unrated')
         self.assertEqual(evaluate(replace(c,allowable_override_n=3000))['summary']['state'],'screen_pass')
 
+    def test_duplex_catalogue_and_scan(self):
+        from kneelab.chain import ITEMS
+        for ident, load_lbf, pin_mm in [('tsubaki25_2', 240, 15.0114), ('tsubaki35_2', 810, 22.8092)]:
+            config = ChainConfig(chain_id=ident)
+            item = evaluate(config)['chain']
+            self.assertEqual(item['strands'], 2)
+            self.assertAlmostEqual(item['effective_allowable_n'], load_lbf * 4.4482216152605, places=5)
+            self.assertAlmostEqual(item['width_mm'], pin_mm)
+        chains = [*ITEMS, 'custom']
+        config = ChainConfig(input_teeth=19, output_teeth=19, input_teeth_min=19, input_teeth_max=19,
+                             ratio_max=1, width_max_mm=25, samples=21)
+        result = scan(config, chains)
+        self.assertEqual(result['pairs'], len(chains))
+        self.assertEqual(result['chain_ids'], chains)
+        candidates = {row['chain_id'] for row in result['candidates']}
+        self.assertTrue({'tsubaki25_2', 'tsubaki35_2', 'custom'} <= candidates)
+
     def test_bad_length_and_contact_fail(self):
         r=evaluate({'links':60})
         self.assertLess(r['geometry']['extra_path_mm'],0)

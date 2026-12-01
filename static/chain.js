@@ -67,8 +67,36 @@ function renderStatic(){const g=result.geometry,c=result.chain,s=result.summary;
  const facts=[`Extra chain path: ${fmt(g.extra_path_mm,2)} mm. Inward travel limit: ${fmt(config.idler_travel_mm,1)} mm.`,`Un-tensioned center estimate: ${fmt(g.free_center_mm,2)} mm (current center stays fixed).`,`Input chordal speed index: ${fmt(g.chordal_percent,2)}% of vmax. This is not torque ripple.`,...result.warnings];$('warnings').replaceChildren();for(const value of facts){const p=document.createElement('p');p.textContent=value;$('warnings').append(p);}
  drawChart();
 }
-function renderChainData(){const c=result.chain;$('selectedChainSpecs').textContent=`p ${fmt(c.pitch_mm,3)} · d₁ ${fmt(c.roller_mm,3)} · b₁ ${fmt(c.inner_width_mm,3)} mm`;
- const body=$('chainDataTable').querySelector('tbody');body.replaceChildren();const items=[...defaults.catalog.items];if(c.id==='custom')items.push(c);for(const item of items){const tr=document.createElement('tr');if(item.id===c.id)tr.className='selected';for(const v of [item.name,fmt(item.pitch_mm,3),fmt(item.roller_mm,3),fmt(item.inner_width_mm,3),fmt(item.plate_height_mm,2),fmt(item.width_mm,2),item.allowable_n==null?'Unknown':fmt(item.allowable_n,0)]){const td=document.createElement('td');td.textContent=v;tr.append(td);}const td=document.createElement('td');if(item.source){const a=document.createElement('a');a.href=item.source;a.target='_blank';a.rel='noopener';a.textContent='Manufacturer ↗';td.append(a);}else td.textContent='Custom';tr.append(td);body.append(tr);}}
+function renderChainData() {
+ const selected = result.chain;
+ $('selectedChainSpecs').textContent = `p ${fmt(selected.pitch_mm,3)} · d₁ ${fmt(selected.roller_mm,3)} · b₁ ${fmt(selected.inner_width_mm,3)} mm`;
+ const body = $('chainDataTable').querySelector('tbody');
+ body.replaceChildren();
+ const items = [...defaults.catalog.items];
+ if (selected.id === 'custom') items.push(selected);
+ for (const item of items) {
+  const row = body.insertRow();
+  if (item.id === selected.id) row.className = 'selected';
+  const values = [
+   item.name, item.strands ?? '—', fmt(item.pitch_mm,3),
+   item.transverse_pitch_mm == null ? '—' : fmt(item.transverse_pitch_mm,3),
+   fmt(item.roller_mm,3), fmt(item.inner_width_mm,3), fmt(item.plate_height_mm,2),
+   fmt(item.width_mm,2), item.allowable_n == null ? 'Unknown' : fmt(item.allowable_n,0)
+  ];
+  for (const value of values) row.insertCell().textContent = value;
+  const source = row.insertCell();
+  if (item.source) {
+   const link = document.createElement('a');
+   link.href = item.source;
+   link.target = '_blank';
+   link.rel = 'noopener';
+   link.textContent = 'Manufacturer ↗';
+   source.append(link);
+  } else {
+   source.textContent = 'Custom';
+  }
+ }
+}
 $('chainData').onclick=()=>$('chainDataDialog').showModal();$('closeChainData').onclick=()=>$('chainDataDialog').close();
 function bounds(){
  const pts=result.rows.flatMap(r=>[r.hip,r.knee,r.foot]);
