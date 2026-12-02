@@ -121,6 +121,16 @@
         ]
       },
       {
+        "id": "tooth-520",
+        "title": "520 链轮齿形与 Fusion 草图|520 sprocket profile and Fusion sketch",
+        "items": [
+          "D.I.D 520 单排滚子链的 S 形齿槽。查看齿根、工作段和齿顶的相切构造，以及 15、17、18 齿的 Fusion 用户参数。|The S-form tooth gap for the single-strand D.I.D 520 roller chain. Inspect the roller seat, working flank and tip construction, with Fusion parameters for 15, 17 and 18 teeth."
+        ],
+        "links": [
+          ["#chain/tooth-520", "打开参数化绘图参考|Open the parametric drawing reference"]
+        ]
+      },
+      {
         "id": "route",
         "title": "偶数链节与惰轮位置|Even link counts and idler fit",
         "items": [

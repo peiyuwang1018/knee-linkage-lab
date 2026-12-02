@@ -237,3 +237,40 @@ details{margin:12px 0}summary{cursor:pointer;color:var(--brand);font-weight:650}
   .formula-expression{overflow:visible}
   [data-symbol]{text-decoration:none}
 }
+
+/* Chain workbench: nominal sprocket drawing and Fusion dimensions. */
+.sp-selector{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;margin:12px 0;color:var(--muted);font-size:13px}
+.sp-figures{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px}
+.sp-figures figure{min-width:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.sp-figures figcaption{padding:7px 12px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600}
+.sp-figures svg{display:block;width:100%;height:220px;background:#f8fafc}
+.sp-figures svg path,.sp-figures svg circle,.sp-figures svg polyline{vector-effect:non-scaling-stroke}
+.sp-figures .sp-guide,.sp-figures .sp-pitch{fill:none;stroke:#94a6b6;stroke-width:.8;stroke-dasharray:3 3}
+.sp-figures .sp-pitch{stroke:#56897c;stroke-dasharray:5 3}
+.sp-outline,.sp-highlight,.sp-mirror,.sp-land{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sp-outline{stroke:#526777;stroke-width:1.15}.sp-highlight{stroke:#2967a0;stroke-width:2}
+.sp-mirror,.sp-land{stroke:#8095a5;stroke-width:1.1}.sp-point{fill:white;stroke:#355b79;stroke-width:1.1}
+.sp-figures svg text{font:11px ui-monospace,monospace;fill:#253d50;stroke:#f8fafc;stroke-width:3px;paint-order:stroke}
+.sp-caption{margin-top:5px;font-size:13px;color:var(--muted)}
+.sp-scroll{max-width:100%;overflow-x:auto}
+.sp-scroll .sp-table{margin:0;width:100%}
+.sp-table th[scope=row]{font-weight:550;color:var(--ink);background:transparent}
+.sp-table td,.sp-table th{text-align:left;font-variant-numeric:tabular-nums}
+.sp-table td:last-child{white-space:nowrap}.sp-table code{font-size:.89em}
+.sp-steps,.sp-checks{padding-inline-start:1.45em;max-width:86ch}
+.sp-steps li,.sp-checks li{padding-left:.2em;margin-bottom:.6em}
+#sp-reference summary{cursor:pointer;color:var(--brand);font-weight:600}
+@media(max-width:620px){
+  .sp-figures{grid-template-columns:1fr}
+  .sp-figures svg{height:auto;max-height:200px}
+  .sp-selector .segment button{padding:3px 6px}
+}
+@media(max-width:620px){
+  .sp-parameters thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .sp-parameters tbody,.sp-parameters .sp-table{display:block;width:100%}
+  .sp-parameters tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--line);padding:6px 0}
+  .sp-parameters .sp-table :is(td,th){border:0;padding:1px 5px}
+  .sp-parameters td:nth-child(2){grid-column:1;grid-row:2;color:var(--muted)}
+  .sp-parameters td:nth-child(3){grid-column:1 / -1;grid-row:3;overflow-wrap:anywhere}
+  .sp-parameters td:last-child{grid-column:2;grid-row:1;text-align:right}
+}

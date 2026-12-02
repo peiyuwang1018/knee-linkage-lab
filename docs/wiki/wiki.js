@@ -51,7 +51,7 @@ function navItem(id,title,index,current){return `<a class="nav${current===id?' a
 function chrome(current){
  const selected=current.startsWith('file/')?'files':current;
  $('rail').innerHTML=`<div class="brandgroup"><a class="brand" href="#home">${mark}<div><b>Knee Linkage Lab</b><small>Mechanics handbook</small></div></a></div><label><input class="search" id="search" type="search" aria-label="${L('搜索手册|Search handbook')}" placeholder="${L('搜索文件或原理…|Search files or principles…')}"></label><div class="searchhits" id="hits" aria-live="polite"></div><nav><div class="groupname">${L('阅读导航|HANDBOOK')}</div>${paths.slice(0,5).map((x,i)=>navItem(x,titles[i],i,selected)).join('')}<div class="groupname">${L('工作台操作|WORKBENCH OPERATION')}</div>${chapterKeys.map(x=>navItem(x,chapters[x].title,paths.indexOf(x),selected)).join('')}<div class="groupname">${L('常用源码|SOURCE SHORTCUTS')}</div>${[M,S,'tests/test_mechanics.py'].map(p=>H('file/'+p,p.split('/').pop(),'nav codepath')).join('')}</nav><div class="railfoot">Quadrunoid · Knee Linkage Lab<br>Python / JavaScript</div>`;
- $('bar').innerHTML=`<button class="menu smallbtn" id="menu" aria-controls="rail" aria-expanded="${document.body.classList.contains('open')}">☰ ${L('目录|Menu')}</button><span>Wiki / ${esc(L(titles[paths.indexOf(selected)]))}</span><div class="tools"><div class="lang" aria-label="Language"><button data-lang="en" class="${lang==='en'?'on':''}" aria-pressed="${lang==='en'}" lang="en">EN</button><button data-lang="zh" class="${lang==='zh'?'on':''}" aria-pressed="${lang==='zh'}" lang="zh">中文</button></div><a class="barlink" href="${workbenchUrl(current==='chain'||(current.startsWith('file/')&&files.get(current.slice(5))?.group==='chain')?'chain':'linkage')}">${L('计算工作台|Workbench')}</a></div>`;
+ $('bar').innerHTML=`<button class="menu smallbtn" id="menu" aria-controls="rail" aria-expanded="${document.body.classList.contains('open')}">☰ ${L('目录|Menu')}</button><span>Wiki / ${esc(L(titles[paths.indexOf(selected)]))}${location.hash==='#chain/tooth-520'?' / 520':''}</span><div class="tools"><div class="lang" aria-label="Language"><button data-lang="en" class="${lang==='en'?'on':''}" aria-pressed="${lang==='en'}" lang="en">EN</button><button data-lang="zh" class="${lang==='zh'?'on':''}" aria-pressed="${lang==='zh'}" lang="zh">中文</button></div><a class="barlink" href="${workbenchUrl(current==='chain'||(current.startsWith('file/')&&files.get(current.slice(5))?.group==='chain')?'chain':'linkage')}">${L('计算工作台|Workbench')}</a></div>`;
  $('search').oninput=e=>{
   const term=e.target.value.trim().toLowerCase();
   if(!term){$('hits').innerHTML='';return}
@@ -200,6 +200,7 @@ function chart(){
 function compactFacts(){const r=R();return `<div class="facts">${[[L('足端反力|Foot force'),n(r.fz,1)+' N'],[L('膝力矩|Knee moment'),n(r.tau_out,2)+' N·m'],[L('输出盘弹性转角|Elastic twist'),n(r.twist_deg,4)+'°']].map(([k,v])=>`<div class="fact"><small>${k}</small><b>${v}</b></div>`).join('')}</div>`}
 function slider(){return `<label class="ctl" for="frame">${L('周期游标|Cycle cursor')} <output id="frameVal">${n(R().t)} s · ${frame}/240</output></label><input class="plateslider" type="range" id="frame" min="0" max="240" value="${frame}" aria-label="${L('采样帧|Sample frame')}">`}
 function operationPage(key){
+ if(key==='chain' && location.hash==='#chain/tooth-520')return sprocket520.page();
  const chapter=chapters[key];
  const jump=chapter.sections.map(topic=>H(key+'/'+topic.id,esc(L(topic.title)),'btn')).join('');
  const sections=chapter.sections.map(topic=>{
@@ -322,7 +323,8 @@ function render(focusTarget){
  const id=page();document.documentElement.lang=lang==='en'?'en':'zh-CN';
  chrome(id);const main=$('content');
  main.innerHTML=id==='home'?home():id==='trace'?worksheet():id==='map'?mapPage():id==='files'?indexPage():id==='verify'?verify():chapterKeys.includes(id)?operationPage(id):filePage(files.get(id.slice(5)));
- document.title=(id.startsWith('file/')?id.slice(5):L(titles[paths.indexOf(id)]))+' · Knee Linkage Lab';
+ if($('sp-reference'))sprocket520.bind();
+ document.title=($('sp-reference')?L(sprocket520.title):id.startsWith('file/')?id.slice(5):L(titles[paths.indexOf(id)]))+' · Knee Linkage Lab';
  if($('frame')){$('frame').oninput=e=>{frame=Number(e.target.value);syncFrame()};syncFrame()}
  const switcher=(name,update)=>document.querySelectorAll('[data-'+name+']').forEach(b=>b.onclick=()=>{const v=b.dataset[name];update(v);render({name,v})});
  switcher('ratio',v=>ratio=v);switcher('stage',v=>stage=Number(v));switcher('route',v=>{route=Number(v);node=0});switcher('node',v=>node=Number(v));

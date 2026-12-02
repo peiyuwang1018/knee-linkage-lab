@@ -46,7 +46,7 @@ def make_wiki():
     font = base64.b64encode((assets / "latinmodernmath.woff2").read_bytes()).decode("ascii")
     style = (HERE / "wiki.css").read_text().replace("__MATH_FONT__", font)
     style += "\n/* " + (assets / "FONT-LICENSE.txt").read_text() + " */"
-    scripts = ("prism.js", "math-assets/temml.min.js", "equations.js", "wiki.js")
+    scripts = ("prism.js", "math-assets/temml.min.js", "equations.js", "sprocket520.js", "wiki.js")
     return ((HERE / "layout.html").read_text()
             .replace("<!--WIKI_STYLE-->", style)
             .replace("<!--WIKI_SCRIPT-->", "\n".join((HERE / script).read_text() for script in scripts))
