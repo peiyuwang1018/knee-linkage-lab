@@ -5,6 +5,8 @@ const sprocket520 = (() => {
   const presets = [15, 17, 18];
   const roles = ['惰轮|Idler', '主动轮|Driver', '从动轮|Output'];
   let teeth = 17;
+  let dimensionView = 'centres';
+  const views = {circles:'基准圆|Circles',centres:'圆心定位|Arc centres',profile:'齿廓与相切|Flank and tangents'};
   const radians = angle => angle * Math.PI / 180;
   const sin = angle => Math.sin(radians(angle));
   const cos = angle => Math.cos(radians(angle));
@@ -28,8 +30,8 @@ const sprocket520 = (() => {
   }
 
   function drawing(s, full) {
-    const scale = full ? 85/s.ra : 12.5;
-    const origin = full ? [108,99] : [159,183+scale*s.rf];
+    const scale = full ? 85/s.ra : 15;
+    const origin = full ? [108,99] : [200,225+scale*s.rf];
     const xy = ([x,y]) => [origin[0]+x*scale, origin[1]-y*scale];
     const coord = p => xy(p).join(' ');
     const arc = (r,sweep,p) => ' A '+[r*scale,r*scale,0,0,sweep,...xy(p)].join(' ');
@@ -41,18 +43,82 @@ const sprocket520 = (() => {
       const outlines = Array.from({length:s.count}, (_,i) => '<g transform="rotate('+(360*i/s.count)+' 108 99)"><path d="'+half+land+'"/><path transform="'+mirrored+'" d="'+half+land+'"/></g>').join('');
       return '<svg viewBox="0 0 216 198" role="img" aria-label="'+L('整圈齿形与节圆|Full profile and pitch circle')+'"><circle class="sp-pitch" cx="108" cy="99" r="'+s.rp*scale+'"/><g class="sp-outline">'+outlines+'</g><g class="sp-highlight"><path d="'+half+'"/><path transform="'+mirrored+'" d="'+half+'"/></g><path class="sp-guide" d="M101 99h14 M108 92v14"/></svg>';
     }
-    const poly = (...points) => '<polyline class="sp-guide" points="'+points.map(coord).join(' ')+'"/>';
+    const guide = (...points) => '<polyline class="sp-guide" points="'+points.map(coord).join(' ')+'"/>';
     const refCircle = (r,cls) => '<circle class="'+cls+'" cx="'+origin[0]+'" cy="'+origin[1]+'" r="'+r*scale+'"/>';
-    const locs = {D:[-10,15], X:[7,12], Y:[-21,2], Z:[7,6], T:[8,-5], S:[-15,0], C:[-12,-6], H:[8,4]};
-    const labels = Object.entries(locs).map(([key,[dx,dy]])=>{
-      const [x,y]=xy(s[key]);
-      return '<circle class="sp-point" cx="'+x+'" cy="'+y+'" r="2.3"/><text x="'+(x+dx)+'" y="'+(y+dy)+'">'+key+'</text>';
+    const path = (cls,d) => '<path class="'+cls+'" d="'+d+'"/>';
+    const text = (x,y,label,cls='sp-dim-label') => '<text class="'+cls+'" x="'+x+'" y="'+y+'">'+esc(label)+'</text>';
+    const leader = (point,x,y,top,bottom) => {
+      const [px,py] = point;
+      const toRight = x>=px;
+      const elbow = toRight ? x-12 : x+84;
+      return path('sp-leader','M '+px+' '+py+' L '+elbow+' '+y+' H '+x)+
+        text(x,y-5,top)+text(x,y+13,bottom,'sp-dim-value');
+    };
+    const from = (p) => Math.atan2(p[1],p[0])*180/Math.PI;
+    const ringPoint = (radius,x) => xy([x,Math.sqrt(radius*radius-x*x)]);
+    const arcMid = (centre,r,a,b) => xy(offset(centre,r,(a+b)/2));
+    const angleMark = (centre,r,start,stop) => path('sp-angle','M '+coord(offset(centre,r,start))+arc(r,stop>start?0:1,offset(centre,r,stop)));
+    const mm = v => n(v,4);
+    const degrees = v => n(v,4)+'°';
+    const phi = s.B-s.A;
+    const rootPitch = refCircle(s.rf,'sp-guide sp-root')+refCircle(s.rp,'sp-pitch')+refCircle(s.ra,'sp-guide');
+    const outline = path('sp-mirror','M '+coord(s.T)+land)+
+      '<path class="sp-mirror" transform="'+mirrored+'" d="'+half+land+'"/>'+path('sp-highlight',half);
+    const locations = {D:[-13,17],S:[-15,-7],C:[-14,-6],H:[7,15],X:[5,16],Y:[-16,3],Z:[5,6],T:[7,-5]};
+    const pointLabels = keys => keys.map(k=>{
+      const [x,y]=xy(s[k]),[dx,dy]=locations[k];
+      return '<circle class="sp-point" cx="'+x+'" cy="'+y+'" r="2.6"/>'+text(x+dx,y+dy,k,'sp-letter');
     }).join('');
-    return '<svg viewBox="0 0 375 212" role="img" aria-label="'+L('一个齿槽的放大图，标有圆心 S、C、H 和轮廓端点 D、X、Y、Z、T|Enlarged tooth gap with centres S, C, H and profile endpoints D, X, Y, Z, T')+'">'+
-      refCircle(s.rp,'sp-pitch')+refCircle(s.ra,'sp-guide')+
-      poly([0,s.rf-1.6],[0,s.rf+12.6])+poly(s.D,s.S,s.X)+poly(s.C,s.X)+poly(s.C,s.Y)+poly(s.H,s.Z)+poly(s.H,s.T)+
-      '<path class="sp-mirror" transform="'+mirrored+'" d="'+half+land+'"/><path class="sp-land" d="M '+coord(s.T)+land+'"/>'+
-      '<path class="sp-highlight" d="'+half+'"/>'+labels+'</svg>';
+
+    let markup = rootPitch + guide([0,s.rf-2.8],[0,s.rf+14.2])+outline;
+    if (dimensionView==='circles') {
+      markup += leader(ringPoint(s.ra,9.3),392,60,L('齿顶圆 · spOD|Tip · spOD'),'Ø '+mm(2*s.ra))+
+        leader(ringPoint(s.rp,9.7),392,141,L('节圆 · spPD|Pitch · spPD'),'Ø '+mm(2*s.rp))+
+        leader(ringPoint(s.rf,7.5),392,246,L('齿根圆 · spRD|Root · spRD'),'Ø '+mm(2*s.rf))+
+        leader(xy(s.D),39,255,L('D · 槽底|D · gap bottom'),L('在齿根圆上|On the root circle'))+
+        pointLabels(['D','S','H','T']);
+    } else if (dimensionView==='centres') {
+      const [sx,sy]=xy(s.S), [dx,dy]=xy(s.D);
+      const dimX=sx-88;
+      markup += guide(s.C,s.S,s.H)+guide(offset(s.S,7,180),offset(s.S,10,0))+
+        angleMark(s.S,3.8,180-s.A,180)+angleMark(s.S,6.4,0,-s.beta)+
+        path('sp-extension','M '+(dimX-4)+' '+sy+' H '+(sx-3)+' M '+(dimX-4)+' '+dy+' H '+(dx-3))+
+        '<path class="sp-size-line" d="M '+dimX+' '+(sy+1)+' V '+(dy-1)+'" marker-start="url(#sp-dim-arrow)" marker-end="url(#sp-dim-arrow)"/>'+
+        text(dimX-83,(sy+dy)/2-5,'DS · spSeat')+text(dimX-83,(sy+dy)/2+13,mm(s.R),'sp-dim-value')+
+        leader(xy(offset(s.S,.4*s.dr,180-s.A)),55,42,'SC = 0.8 × Dr',mm(.8*s.dr))+
+        leader(arcMid(s.S,3.8,180-s.A,180),22,112,'spAngA · A',degrees(s.A))+
+        leader(arcMid(s.S,6.4,0,-s.beta),345,54,'spHalf · β',degrees(s.beta))+
+        leader(xy(offset(s.S,1.1*s.dr,-s.beta)),395,111,'SH = 1.4 × Dr',mm(1.4*s.dr))+
+        pointLabels(['D','C','H','S']);
+    } else {
+      const tipAngle=from([s.T[0]-s.H[0],s.T[1]-s.H[1]]);
+      markup += guide(s.S,s.X)+guide(s.C,s.X)+guide(s.C,s.Y)+guide(s.H,s.Z)+guide(s.H,s.T)+
+        angleMark(s.C,4.0,-s.A,phi)+
+        path('sp-tangent','M '+coord(s.Y)+' L '+coord(s.Z))+
+        leader(arcMid(s.S,s.R,-90,-s.A),40,254,'DX · spSeat','R '+mm(s.R))+
+        leader(arcMid(s.C,s.E,-s.A,phi),44,157,'XY · spWork','R '+mm(s.E))+
+        leader(arcMid(s.C,4,-s.A,phi),43,58,'spAngB · B',degrees(s.B))+
+        leader(xy([(s.Y[0]+s.Z[0])/2,(s.Y[1]+s.Z[1])/2]),399,156,'YZ · spFlat',mm(s.lineLength))+
+        leader(arcMid(s.H,s.F,180+phi,tipAngle),399,72,'ZT · spTip','R '+mm(s.F))+
+        pointLabels(['D','S','H','C','X','Y','Z','T']);
+    }
+    const desc = dimensionNote(s);
+    return '<svg class="sp-detail-view" viewBox="0 0 540 286" role="img" aria-labelledby="sp-dim-title sp-dim-desc"><title id="sp-dim-title">'+L(views[dimensionView])+'</title><desc id="sp-dim-desc">'+esc(desc)+'</desc>'+
+      '<defs><marker id="sp-dim-arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#62788c"/></marker></defs>'+
+      markup+'</svg>';
+  }
+
+  function dimensionNote(s) {
+    if (dimensionView==='circles') {
+      const outside=n(s.S[1]-s.rp,4),inside=n(s.rp-Math.hypot(...s.H),4);
+      return L('沿轴心 O 的径向测量，D 在齿根圆上，S 比节圆向外 '+outside+' mm，H 比节圆向内 '+inside+' mm。|Measured radially from O, D lies on the root circle. S is '+outside+' mm outside the pitch circle and H is '+inside+' mm inside it.');
+    }
+    if (dimensionView==='centres') {
+      const x=n(s.H[0]-s.S[0],4),drop=n(s.S[1]-s.H[1],4);
+      return L('以 S 为顶点，spAngA 是向左水平线与左上方射线 S→C 之间的锐角。从 S 向右下定 H，β 从向右水平线量起。H 相对 S 向右 '+x+' mm、向下 '+drop+' mm。Dr = spRoller。|At S, spAngA is the acute angle between the left horizontal and the ray S→C above it. Locate H down and right from S, with β below the right horizontal. H is '+x+' mm right and '+drop+' mm below S. Dr = spRoller.');
+    }
+    const angle=n(90-s.A+s.B,3);
+    return L('DX、XY、ZT 为圆弧。橙色 YZ 是连接两弧的直线，方向为水平向右逆时针 '+angle+'°。各段在 X、Y、Z 处相切。T 在齿顶圆上相交修剪。|DX, XY and ZT are arcs. The orange straight segment YZ joins two arcs at '+angle+'° counterclockwise from the right horizontal. The profile is tangent at X, Y and Z. Trim at T where it meets the tip circle.');
   }
 
   function table(head, rows) {
@@ -73,7 +139,7 @@ const sprocket520 = (() => {
       ['spPD','节圆直径|Pitch diameter','spPitch / sin(spHalf)',2*s.rp,'mm'],
       ['spRD','齿根圆直径|Root diameter','spPD - spRoller',2*s.rf,'mm'],
       ['spOD','名义齿顶圆直径|Nominal tip diameter','spPitch * (0.6 + 1 / tan(spHalf))',2*s.ra,'mm'],
-      ['spAngA','角 A|Angle A','35 deg + 60 deg / spTeeth',s.A,'deg'],
+      ['spAngA','S 处向左水平线与 SC 的锐角 A|Acute angle A at S from the left horizontal to SC','35 deg + 60 deg / spTeeth',s.A,'deg'],
       ['spAngB','角 B|Angle B','18 deg - 56 deg / spTeeth',s.B,'deg'],
       ['spAux','辅助角 γ|Auxiliary angle γ','17 deg - 64 deg / spTeeth',s.g,'deg'],
       ['spSeat','滚子座半径 R|Seat radius R','0.5025 * spRoller + 0.038 mm',s.R,'mm'],
@@ -102,8 +168,9 @@ const sprocket520 = (() => {
     const s = profile(teeth);
     return brief(title,'链传动 / CAD 参考|Chain transmission / CAD reference','以一个齿槽为草图单元，镜像后绕轴阵列。图中蓝线与 Fusion 构造步骤使用相同的端点字母。|Sketch one tooth gap, mirror its flank and pattern the cut about the shaft. The blue profile and the Fusion instructions use the same point labels.','⚙️')+
       '<article id="sp-reference"><div class="sp-selector"><span>'+L('图纸齿数|Drawing preset')+'</span><div class="segment">'+presets.map((v,i)=>'<button data-sp-teeth="'+v+'" class="'+(v===teeth?'on':'')+'" aria-pressed="'+(v===teeth)+'">'+v+'T · '+L(roles[i])+'</button>').join('')+'</div></div>'+
-      '<div class="sp-figures"><figure><figcaption>'+L('右半齿槽 · D → X → Y → Z → T|Right half of one gap · D → X → Y → Z → T')+'</figcaption>'+drawing(s,false)+'</figure><figure><figcaption>'+s.count+'T · '+L('整圈阵列|Circular pattern')+'</figcaption>'+drawing(s,true)+'</figure></div>'+
-      '<p class="sp-caption">'+L('蓝线为一个齿槽的构造轮廓，绿色虚线为节圆。S、C、H 分别是滚子座、工作圆弧、齿顶过渡圆弧的圆心。|Blue marks the profile being constructed. The dashed green circle is the pitch circle. S, C and H are the centres of the seat, working and topping arcs.')+'</p>'+
+      '<div class="sp-dim-toolbar" role="group" aria-label="'+L('图上标注|Drawing dimensions')+'"><span>'+L('图上标注|Dimensions')+'</span><div class="segment">'+Object.entries(views).map(([key,label])=>'<button data-sp-view="'+key+'" class="'+(key===dimensionView?'on':'')+'" aria-pressed="'+(key===dimensionView)+'">'+L(label)+'</button>').join('')+'</div></div>'+
+      '<div class="sp-figures"><figure><figcaption>'+L('右半齿槽|Right half of one gap')+' · '+L(views[dimensionView])+' <small>mm / °</small></figcaption>'+drawing(s,false)+'</figure><figure><figcaption>'+s.count+'T · '+L('整圈阵列|Circular pattern')+'</figcaption>'+drawing(s,true)+'</figure></div>'+
+      '<p class="sp-caption">'+esc(dimensionNote(s))+'</p>'+
       '<section class="section"><h2>'+L('三只链轮的基准尺寸|Reference diameters for the three sprockets')+'</h2>'+
       table([L('链轮|Sprocket'),L('节圆 Ø / mm|Pitch Ø / mm'),L('齿根 Ø / mm|Root Ø / mm'),L('名义齿顶 Ø / mm|Nominal tip Ø / mm')],presets.map((v,i)=>{const a=profile(v);return [v+'T · '+L(roles[i]),n(2*a.rp,3),n(2*a.rf,3),n(2*a.ra,3)];}))+
       '<p>'+L('520 单排链节距 15.875 mm、滚子直径 10.16 mm、内节内宽 6.35 mm。D.I.D 表列单排轮最大齿宽为 5.8 mm。这个轴向尺寸与侧视图中的齿形独立。|The single-strand 520 has a 15.875 mm pitch, 10.16 mm rollers and a 6.35 mm inner width. D.I.D lists a maximum simplex tooth width of 5.8 mm. This axial dimension is separate from the planar outline.')+' '+cataloguePage(106,'链条尺寸|Chain dimensions')+' · '+cataloguePage(120,'单排齿宽|Simplex tooth width')+'</p></section>'+
@@ -116,13 +183,16 @@ const sprocket520 = (() => {
   }
 
   function bind() {
-    document.querySelectorAll('[data-sp-teeth]').forEach(button => {
+    for (const button of document.querySelectorAll('[data-sp-teeth],[data-sp-view]')) {
       button.onclick = () => {
-        teeth = Number(button.dataset.spTeeth);
+        const {spTeeth,spView} = button.dataset;
+        if (spTeeth) teeth = Number(spTeeth);
+        if (spView) dimensionView = spView;
         render();
-        document.querySelector('[data-sp-teeth="'+teeth+'"]').focus({preventScroll:true});
+        const selector = spTeeth ? '[data-sp-teeth="'+spTeeth+'"]' : '[data-sp-view="'+spView+'"]';
+        document.querySelector(selector).focus({preventScroll:true});
       };
-    });
+    }
   }
   return {page, bind, title};
 })();

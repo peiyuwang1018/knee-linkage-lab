@@ -274,3 +274,25 @@ details{margin:12px 0}summary{cursor:pointer;color:var(--brand);font-weight:650}
   .sp-parameters td:nth-child(3){grid-column:1 / -1;grid-row:3;overflow-wrap:anywhere}
   .sp-parameters td:last-child{grid-column:2;grid-row:1;text-align:right}
 }
+.sp-dim-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:7px 0}
+.sp-figures{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)}
+.sp-figures figcaption small{float:right;color:var(--muted);font-weight:400}
+.sp-figures svg{height:auto;max-height:350px;aspect-ratio:540/286}
+.sp-figures figure:nth-child(2){display:flex;flex-direction:column}
+.sp-figures figure:nth-child(2) svg{flex:1;min-height:0;max-height:350px}
+.sp-figures .sp-root{stroke:#85929e;stroke-dasharray:6 2 1 2}
+.sp-figures svg .sp-dim-label{font:600 12px Inter,-apple-system,sans-serif;fill:#3f5368}
+.sp-figures svg .sp-dim-value{font:13px ui-monospace,monospace;fill:#173c60}
+.sp-figures svg .sp-letter{font:bold 12px ui-monospace,monospace}
+.sp-leader,.sp-extension,.sp-size-line,.sp-angle{fill:none;stroke:#62788c;stroke-width:.9}
+.sp-extension{stroke-width:.65}.sp-angle{stroke:#4d739a;stroke-width:1.2}
+.sp-tangent{fill:none;stroke:#b4602d;stroke-width:3}
+@media(max-width:780px){
+  .sp-figures{grid-template-columns:minmax(0,1fr)}
+  .sp-figures svg.sp-detail-view{max-height:none}
+  .sp-figures figure:nth-child(2) svg{height:104px;flex:none;aspect-ratio:auto}
+}
+@media(max-width:550px){
+  .sp-figures svg .sp-dim-label,.sp-figures svg .sp-letter{font-size:15px}
+  .sp-figures svg .sp-dim-value{font-size:15px}
+}
